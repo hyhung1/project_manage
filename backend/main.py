@@ -84,6 +84,50 @@ def load_sample_data():
 # In-memory database - loaded from sample_data.json
 tasks_db = load_sample_data()
 
+# Team members database
+team_members = [
+    {
+        "id": 1,
+        "name": "John Doe",
+        "role": "Full Stack Developer",
+        "email": "john.doe@example.com",
+        "avatar": "JD",
+        "active_tasks": 0
+    },
+    {
+        "id": 2,
+        "name": "Jane Smith",
+        "role": "Backend Developer",
+        "email": "jane.smith@example.com",
+        "avatar": "JS",
+        "active_tasks": 0
+    },
+    {
+        "id": 3,
+        "name": "Sarah Johnson",
+        "role": "Frontend Developer",
+        "email": "sarah.johnson@example.com",
+        "avatar": "SJ",
+        "active_tasks": 0
+    },
+    {
+        "id": 4,
+        "name": "Mike Brown",
+        "role": "DevOps Engineer",
+        "email": "mike.brown@example.com",
+        "avatar": "MB",
+        "active_tasks": 0
+    }
+]
+
+# Update team members active task count
+def update_team_workload():
+    """Update active tasks count for each team member"""
+    for member in team_members:
+        member["active_tasks"] = len([t for t in tasks_db if t["assignee"] == member["name"] and t["status"] != "done"])
+
+update_team_workload()
+
 # API Endpoints
 @app.get("/")
 def read_root():
@@ -151,6 +195,43 @@ def get_status_counts():
     for task in tasks_db:
         counts[task["status"]] += 1
     return counts
+
+@app.get("/api/team")
+def get_team_members():
+    """Get all team members"""
+    update_team_workload()
+    return team_members
+
+@app.get("/api/statistics")
+def get_statistics():
+    """Get project statistics and analytics"""
+    total = len(tasks_db)
+    completed = len([t for t in tasks_db if t["status"] == "done"])
+    in_progress = len([t for t in tasks_db if t["status"] == "in_progress"])
+    todo = len([t for t in tasks_db if t["status"] == "todo"])
+    review = len([t for t in tasks_db if t["status"] == "review"])
+    
+    avg_progress = sum(t["progress"] for t in tasks_db) / total if total > 0 else 0
+    completion_rate = (completed / total * 100) if total > 0 else 0
+    
+    # Priority breakdown
+    priority_breakdown = {
+        "urgent": len([t for t in tasks_db if t["priority"] == "urgent"]),
+        "high": len([t for t in tasks_db if t["priority"] == "high"]),
+        "medium": len([t for t in tasks_db if t["priority"] == "medium"]),
+        "low": len([t for t in tasks_db if t["priority"] == "low"])
+    }
+    
+    return {
+        "total_tasks": total,
+        "completed": completed,
+        "in_progress": in_progress,
+        "todo": todo,
+        "review": review,
+        "avg_progress": round(avg_progress, 2),
+        "completion_rate": round(completion_rate, 2),
+        "priority_breakdown": priority_breakdown
+    }
 
 if __name__ == "__main__":
     import uvicorn

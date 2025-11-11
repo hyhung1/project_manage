@@ -1,13 +1,24 @@
 import { useState } from 'react';
 import './TaskManagement.css';
+import { Task, TaskCreate, TaskStatus, TaskPriority, TaskUpdate } from '../types';
 
-const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => {
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [editingTask, setEditingTask] = useState(null);
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [sortBy, setSortBy] = useState('id');
+interface TaskManagementProps {
+  tasks: Task[];
+  onUpdateTask: (taskId: number, updates: TaskUpdate) => Promise<void>;
+  onCreateTask: (taskData: TaskCreate) => Promise<void>;
+  onDeleteTask: (taskId: number) => Promise<void>;
+}
 
-  const [newTask, setNewTask] = useState({
+type FilterStatus = 'all' | TaskStatus;
+type SortBy = 'id' | 'priority' | 'progress';
+
+const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }: TaskManagementProps) => {
+  const [showCreateForm, setShowCreateForm] = useState<boolean>(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
+  const [sortBy, setSortBy] = useState<SortBy>('id');
+
+  const [newTask, setNewTask] = useState<TaskCreate>({
     title: '',
     description: '',
     status: 'todo',
@@ -35,40 +46,42 @@ const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => 
     setShowCreateForm(false);
   };
 
-  const handleEditTask = (task) => {
+  const handleEditTask = (task: Task) => {
     setEditingTask(task);
   };
 
   const handleSaveEdit = () => {
-    onUpdateTask(editingTask.id, editingTask);
-    setEditingTask(null);
+    if (editingTask) {
+      onUpdateTask(editingTask.id, editingTask);
+      setEditingTask(null);
+    }
   };
 
-  const getPriorityColor = (priority) => {
-    const colors = {
+  const getPriorityColor = (priority: TaskPriority): string => {
+    const colors: Record<TaskPriority, string> = {
       low: '#4caf50',
       medium: '#ff9800',
       high: '#ff5722',
       urgent: '#f44336'
     };
-    return colors[priority] || '#999';
+    return colors[priority];
   };
 
-  const getStatusColor = (status) => {
-    const colors = {
+  const getStatusColor = (status: TaskStatus): string => {
+    const colors: Record<TaskStatus, string> = {
       todo: '#9e9e9e',
       in_progress: '#2196f3',
       review: '#ff9800',
       done: '#4caf50'
     };
-    return colors[status] || '#999';
+    return colors[status];
   };
 
   const filteredTasks = tasks
     .filter(task => filterStatus === 'all' || task.status === filterStatus)
     .sort((a, b) => {
       if (sortBy === 'priority') {
-        const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
+        const priorityOrder: Record<TaskPriority, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
         return priorityOrder[a.priority] - priorityOrder[b.priority];
       }
       if (sortBy === 'progress') {
@@ -89,7 +102,7 @@ const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => 
       <div className="task-controls">
         <div className="filter-group">
           <label>Filter by Status:</label>
-          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as FilterStatus)}>
             <option value="all">All Tasks</option>
             <option value="todo">To Do</option>
             <option value="in_progress">In Progress</option>
@@ -100,7 +113,7 @@ const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => 
 
         <div className="filter-group">
           <label>Sort by:</label>
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
             <option value="id">ID</option>
             <option value="priority">Priority</option>
             <option value="progress">Progress</option>
@@ -132,7 +145,7 @@ const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => 
                 <label>Status:</label>
                 <select
                   value={newTask.status}
-                  onChange={(e) => setNewTask({ ...newTask, status: e.target.value })}
+                  onChange={(e) => setNewTask({ ...newTask, status: e.target.value as TaskStatus })}
                 >
                   <option value="todo">To Do</option>
                   <option value="in_progress">In Progress</option>
@@ -144,7 +157,7 @@ const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => 
                 <label>Priority:</label>
                 <select
                   value={newTask.priority}
-                  onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}
+                  onChange={(e) => setNewTask({ ...newTask, priority: e.target.value as TaskPriority })}
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -215,7 +228,7 @@ const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => 
                 <label>Status:</label>
                 <select
                   value={editingTask.status}
-                  onChange={(e) => setEditingTask({ ...editingTask, status: e.target.value })}
+                  onChange={(e) => setEditingTask({ ...editingTask, status: e.target.value as TaskStatus })}
                 >
                   <option value="todo">To Do</option>
                   <option value="in_progress">In Progress</option>
@@ -227,7 +240,7 @@ const TaskManagement = ({ tasks, onUpdateTask, onCreateTask, onDeleteTask }) => 
                 <label>Priority:</label>
                 <select
                   value={editingTask.priority}
-                  onChange={(e) => setEditingTask({ ...editingTask, priority: e.target.value })}
+                  onChange={(e) => setEditingTask({ ...editingTask, priority: e.target.value as TaskPriority })}
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>

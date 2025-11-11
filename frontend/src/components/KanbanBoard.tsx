@@ -1,27 +1,39 @@
 import { useState } from 'react';
 import './KanbanBoard.css';
+import { Task, TaskStatus, TaskPriority, TaskUpdate } from '../types';
 
-const KanbanBoard = ({ tasks, onUpdateTask }) => {
-  const [draggedTask, setDraggedTask] = useState(null);
+interface KanbanBoardProps {
+  tasks: Task[];
+  onUpdateTask: (taskId: number, updates: TaskUpdate) => Promise<void>;
+}
 
-  const columns = [
+interface Column {
+  id: TaskStatus;
+  title: string;
+  color: string;
+}
+
+const KanbanBoard = ({ tasks, onUpdateTask }: KanbanBoardProps) => {
+  const [draggedTask, setDraggedTask] = useState<Task | null>(null);
+
+  const columns: Column[] = [
     { id: 'todo', title: 'To Do', color: '#9e9e9e' },
     { id: 'in_progress', title: 'In Progress', color: '#2196f3' },
     { id: 'review', title: 'Review', color: '#ff9800' },
     { id: 'done', title: 'Done', color: '#4caf50' }
   ];
 
-  const handleDragStart = (e, task) => {
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, task: Task) => {
     setDraggedTask(task);
     e.dataTransfer.effectAllowed = 'move';
   };
 
-  const handleDragOver = (e) => {
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
   };
 
-  const handleDrop = (e, newStatus) => {
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, newStatus: TaskStatus) => {
     e.preventDefault();
     if (draggedTask && draggedTask.status !== newStatus) {
       onUpdateTask(draggedTask.id, { status: newStatus });
@@ -29,18 +41,28 @@ const KanbanBoard = ({ tasks, onUpdateTask }) => {
     setDraggedTask(null);
   };
 
-  const getPriorityColor = (priority) => {
-    const colors = {
+  const getPriorityColor = (priority: TaskPriority): string => {
+    const colors: Record<TaskPriority, string> = {
       low: '#4caf50',
       medium: '#ff9800',
       high: '#ff5722',
       urgent: '#f44336'
     };
-    return colors[priority] || '#999';
+    return colors[priority];
   };
 
-  const getTasksByStatus = (status) => {
+  const getTasksByStatus = (status: TaskStatus): Task[] => {
     return tasks.filter(task => task.status === status);
+  };
+
+  const getPriorityIcon = (priority: TaskPriority): string => {
+    const icons: Record<TaskPriority, string> = {
+      urgent: '🔥',
+      high: '⚠️',
+      medium: '📌',
+      low: '📋'
+    };
+    return icons[priority];
   };
 
   return (
@@ -55,7 +77,7 @@ const KanbanBoard = ({ tasks, onUpdateTask }) => {
           <div className="stat-item">
             <span className="stat-label">Avg Progress:</span>
             <span className="stat-value">
-              {Math.round(tasks.reduce((sum, t) => sum + t.progress, 0) / tasks.length)}%
+              {tasks.length > 0 ? Math.round(tasks.reduce((sum, t) => sum + t.progress, 0) / tasks.length) : 0}%
             </span>
           </div>
         </div>
@@ -91,10 +113,7 @@ const KanbanBoard = ({ tasks, onUpdateTask }) => {
                         style={{ backgroundColor: getPriorityColor(task.priority) }}
                         title={`Priority: ${task.priority}`}
                       >
-                        {task.priority === 'urgent' && '🔥'}
-                        {task.priority === 'high' && '⚠️'}
-                        {task.priority === 'medium' && '📌'}
-                        {task.priority === 'low' && '📋'}
+                        {getPriorityIcon(task.priority)}
                       </span>
                     </div>
 

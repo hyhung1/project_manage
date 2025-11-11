@@ -1,8 +1,20 @@
 import { useMemo } from 'react';
 import './GanttChart.css';
+import { Task, TaskPriority } from '../types';
 
-const GanttChart = ({ tasks }) => {
-  const { minDate, maxDate, dateRange, daysList } = useMemo(() => {
+interface GanttChartProps {
+  tasks: Task[];
+}
+
+interface DateRange {
+  minDate: Date;
+  maxDate: Date;
+  dateRange: number;
+  daysList: Date[];
+}
+
+const GanttChart = ({ tasks }: GanttChartProps) => {
+  const { minDate, maxDate, dateRange, daysList }: DateRange = useMemo(() => {
     if (tasks.length === 0) {
       return { minDate: new Date(), maxDate: new Date(), dateRange: 0, daysList: [] };
     }
@@ -12,16 +24,16 @@ const GanttChart = ({ tasks }) => {
       new Date(task.end_date)
     ]);
 
-    const min = new Date(Math.min(...dates));
-    const max = new Date(Math.max(...dates));
+    const min = new Date(Math.min(...dates.map(d => d.getTime())));
+    const max = new Date(Math.max(...dates.map(d => d.getTime())));
     
     // Add some padding
     min.setDate(min.getDate() - 2);
     max.setDate(max.getDate() + 2);
 
-    const range = Math.ceil((max - min) / (1000 * 60 * 60 * 24));
+    const range = Math.ceil((max.getTime() - min.getTime()) / (1000 * 60 * 60 * 24));
     
-    const days = [];
+    const days: Date[] = [];
     for (let i = 0; i <= range; i++) {
       const date = new Date(min);
       date.setDate(date.getDate() + i);
@@ -31,12 +43,12 @@ const GanttChart = ({ tasks }) => {
     return { minDate: min, maxDate: max, dateRange: range, daysList: days };
   }, [tasks]);
 
-  const calculateBarPosition = (startDate, endDate) => {
+  const calculateBarPosition = (startDate: string, endDate: string): { left: string; width: string } => {
     const start = new Date(startDate);
     const end = new Date(endDate);
     
-    const startOffset = Math.floor((start - minDate) / (1000 * 60 * 60 * 24));
-    const duration = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+    const startOffset = Math.floor((start.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
+    const duration = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
     
     const left = (startOffset / dateRange) * 100;
     const width = (duration / dateRange) * 100;
@@ -44,21 +56,21 @@ const GanttChart = ({ tasks }) => {
     return { left: `${left}%`, width: `${width}%` };
   };
 
-  const getPriorityColor = (priority) => {
-    const colors = {
+  const getPriorityColor = (priority: TaskPriority): string => {
+    const colors: Record<TaskPriority, string> = {
       low: '#4caf50',
       medium: '#ff9800',
       high: '#ff5722',
       urgent: '#f44336'
     };
-    return colors[priority] || '#999';
+    return colors[priority];
   };
 
-  const formatDate = (date) => {
+  const formatDate = (date: Date): string => {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
-  const isWeekend = (date) => {
+  const isWeekend = (date: Date): boolean => {
     const day = date.getDay();
     return day === 0 || day === 6;
   };
