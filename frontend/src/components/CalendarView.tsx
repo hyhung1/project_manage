@@ -1,12 +1,24 @@
 import { useMemo, useState } from 'react';
 import './CalendarView.css';
-import { Task, TaskPriority } from '../types';
+import { Task, TaskComplexity } from '../types';
 
 interface CalendarViewProps {
   tasks: Task[];
 }
 
 const CalendarView = ({ tasks }: CalendarViewProps) => {
+  // Parse dd-mm-yyyy format
+  const parseDate = (dateStr: string): Date => {
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1; // months are 0-indexed
+      const year = parseInt(parts[2], 10);
+      return new Date(year, month, day);
+    }
+    return new Date(dateStr); // fallback for other formats
+  };
+
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'month' | 'week'>('month');
 
@@ -30,22 +42,25 @@ const CalendarView = ({ tasks }: CalendarViewProps) => {
   const getTasksForDate = (day: number): Task[] => {
     if (!day) return [];
     
-    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const currentDateObj = new Date(year, month, day);
+    currentDateObj.setHours(0, 0, 0, 0);
+    
     return tasks.filter(task => {
-      const startDate = task.start_date;
-      const endDate = task.end_date;
-      return dateStr >= startDate && dateStr <= endDate;
+      const startDate = parseDate(task.start_date);
+      const endDate = parseDate(task.end_date);
+      startDate.setHours(0, 0, 0, 0);
+      endDate.setHours(23, 59, 59, 999);
+      return currentDateObj >= startDate && currentDateObj <= endDate;
     });
   };
 
-  const getPriorityColor = (priority: TaskPriority): string => {
-    const colors: Record<TaskPriority, string> = {
+  const getComplexityColor = (complexity: TaskComplexity): string => {
+    const colors: Record<TaskComplexity, string> = {
       low: '#4caf50',
       medium: '#ff9800',
-      high: '#ff5722',
-      urgent: '#f44336'
+      high: '#ff5722'
     };
-    return colors[priority];
+    return colors[complexity];
   };
 
   const previousMonth = () => {
@@ -127,7 +142,7 @@ const CalendarView = ({ tasks }: CalendarViewProps) => {
                           <div 
                             key={task.id} 
                             className="calendar-task"
-                            style={{ borderLeftColor: getPriorityColor(task.priority) }}
+                            style={{ borderLeftColor: getComplexityColor(task.complexity) }}
                             title={`${task.title} - ${task.assignee}`}
                           >
                             <span className="task-title-mini">{task.title}</span>
@@ -155,20 +170,16 @@ const CalendarView = ({ tasks }: CalendarViewProps) => {
         <h4>Task Legend</h4>
         <div className="legend-items">
           <div className="legend-item">
-            <div className="legend-color" style={{ backgroundColor: '#f44336' }}></div>
-            <span>Urgent</span>
-          </div>
-          <div className="legend-item">
             <div className="legend-color" style={{ backgroundColor: '#ff5722' }}></div>
-            <span>High Priority</span>
+            <span>High Complexity</span>
           </div>
           <div className="legend-item">
             <div className="legend-color" style={{ backgroundColor: '#ff9800' }}></div>
-            <span>Medium Priority</span>
+            <span>Medium Complexity</span>
           </div>
           <div className="legend-item">
             <div className="legend-color" style={{ backgroundColor: '#4caf50' }}></div>
-            <span>Low Priority</span>
+            <span>Low Complexity</span>
           </div>
         </div>
       </div>

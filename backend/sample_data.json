@@ -1,123 +1,132 @@
-[
-  {
-    "id": 1,
-    "title": "Project Setup",
-    "description": "Initialize project repository and setup development environment",
-    "status": "done",
-    "priority": "high",
-    "assignee": "John Doe",
-    "start_date": "2024-11-01",
-    "end_date": "2024-11-05",
-    "progress": 100,
-    "dependencies": []
-  },
-  {
-    "id": 2,
-    "title": "Database Design",
-    "description": "Design database schema and relationships",
-    "status": "done",
-    "priority": "high",
-    "assignee": "Jane Smith",
-    "start_date": "2024-11-03",
-    "end_date": "2024-11-08",
-    "progress": 100,
-    "dependencies": [1]
-  },
-  {
-    "id": 3,
-    "title": "API Development",
-    "description": "Develop RESTful API endpoints",
-    "status": "in_progress",
-    "priority": "high",
-    "assignee": "John Doe",
-    "start_date": "2024-11-06",
-    "end_date": "2024-11-15",
-    "progress": 60,
-    "dependencies": [2]
-  },
-  {
-    "id": 4,
-    "title": "Frontend UI Components",
-    "description": "Create reusable React components",
-    "status": "in_progress",
-    "priority": "medium",
-    "assignee": "Sarah Johnson",
-    "start_date": "2024-11-08",
-    "end_date": "2024-11-18",
-    "progress": 45,
-    "dependencies": [1]
-  },
-  {
-    "id": 5,
-    "title": "Authentication System",
-    "description": "Implement user authentication and authorization",
-    "status": "review",
-    "priority": "urgent",
-    "assignee": "Mike Brown",
-    "start_date": "2024-11-10",
-    "end_date": "2024-11-17",
-    "progress": 85,
-    "dependencies": [3]
-  },
-  {
-    "id": 6,
-    "title": "Testing",
-    "description": "Write unit and integration tests",
-    "status": "todo",
-    "priority": "medium",
-    "assignee": "Jane Smith",
-    "start_date": "2024-11-16",
-    "end_date": "2024-11-22",
-    "progress": 0,
-    "dependencies": [3, 4]
-  },
-  {
-    "id": 7,
-    "title": "Documentation",
-    "description": "Create user and API documentation",
-    "status": "todo",
-    "priority": "low",
-    "assignee": "Sarah Johnson",
-    "start_date": "2024-11-18",
-    "end_date": "2024-11-25",
-    "progress": 0,
-    "dependencies": [3, 4]
-  },
-  {
-    "id": 8,
-    "title": "Deployment Setup",
-    "description": "Configure production environment and CI/CD pipeline",
-    "status": "todo",
-    "priority": "high",
-    "assignee": "Mike Brown",
-    "start_date": "2024-11-20",
-    "end_date": "2024-11-28",
-    "progress": 0,
-    "dependencies": [5, 6]
-  },
-  {
-    "id": 9,
-    "title": "Performance Optimization",
-    "description": "Optimize application performance and loading times",
-    "status": "todo",
-    "priority": "medium",
-    "assignee": "John Doe",
-    "start_date": "2024-11-23",
-    "end_date": "2024-11-30",
-    "progress": 0,
-    "dependencies": [8]
-  },
-  {
-    "id": 10,
-    "title": "User Feedback Integration",
-    "description": "Collect and integrate user feedback",
-    "status": "todo",
-    "priority": "low",
-    "assignee": "Sarah Johnson",
-    "start_date": "2024-11-26",
-    "end_date": "2024-12-05",
-    "progress": 0,
-    "dependencies": [8]
-  }
-]
-
+{
+  "projects": [
+    {
+      "id": 1,
+      "name": "Idemitsu - Telecomunication maintenance",
+      "description": "",
+      "type": "Awarded",
+      "start_date": "01-11-2025",
+      "end_date": "25-11-2025",
+      "tasks": [
+        {
+          "id": 1,
+          "title": "CCTV",
+          "description": "",
+          "status": "done",
+          "complexity": "high",
+          "assignee": "John Doe",
+          "start_date": "01-11-2025",
+          "end_date": "10-11-2025",
+          "progress": 100,
+          "dependencies": []
+        },
+        {
+          "id": 2,
+          "title": "PAGA",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "high",
+          "assignee": "Mike Brown",
+          "start_date": "05-11-2025",
+          "end_date": "18-11-2025",
+          "progress": 65,
+          "dependencies": []
+        },
+        {
+          "id": 3,
+          "title": "Tel",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "08-11-2025",
+          "end_date": "20-11-2025",
+          "progress": 40,
+          "dependencies": []
+        },
+        {
+          "id": 4,
+          "title": "UHF",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "12-11-2025",
+          "end_date": "22-11-2025",
+          "progress": 80,
+          "dependencies": []
+        },
+        {
+          "id": 5,
+          "title": "VHF",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "15-11-2025",
+          "end_date": "25-11-2025",
+          "progress": 0,
+          "dependencies": [4]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "PTSC - SCADA and Telecom - Omon Pipeline",
+      "description": "",
+      "type": "Awarded",
+      "start_date": "01-11-2025",
+      "end_date": "30-11-2025",
+      "tasks": [
+        {
+          "id": 6,
+          "title": "CCTV",
+          "description": "",
+          "status": "done",
+          "complexity": "high",
+          "assignee": "Mike Brown",
+          "start_date": "01-11-2025",
+          "end_date": "12-11-2025",
+          "progress": 100,
+          "dependencies": []
+        },
+        {
+          "id": 7,
+          "title": "Meteo",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "high",
+          "assignee": "John Doe",
+          "start_date": "06-11-2025",
+          "end_date": "20-11-2025",
+          "progress": 55,
+          "dependencies": []
+        },
+        {
+          "id": 8,
+          "title": "Crane",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "16-11-2025",
+          "end_date": "28-11-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 9,
+          "title": "Cabinet",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "low",
+          "assignee": "John Doe",
+          "start_date": "18-11-2025",
+          "end_date": "30-11-2025",
+          "progress": 0,
+          "dependencies": [8]
+        }
+      ]
+    }
+  ]
+}

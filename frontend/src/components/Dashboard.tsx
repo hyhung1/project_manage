@@ -1,34 +1,49 @@
 import { useMemo } from 'react';
 import './Dashboard.css';
-import { Task, TaskStatus, TaskPriority } from '../types';
+import { Task, TaskStatus, TaskComplexity, Project } from '../types';
 
 interface DashboardProps {
   tasks: Task[];
+  projects: Project[];
 }
 
-const Dashboard = ({ tasks }: DashboardProps) => {
+const Dashboard = ({ tasks, projects }: DashboardProps) => {
+  // Parse dd-mm-yyyy format
+  const parseDate = (dateStr: string): Date => {
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1; // months are 0-indexed
+      const year = parseInt(parts[2], 10);
+      return new Date(year, month, day);
+    }
+    return new Date(dateStr); // fallback for other formats
+  };
+
   const stats = useMemo(() => {
+    const totalProjects = projects.length;
     const total = tasks.length;
     const completed = tasks.filter(t => t.status === 'done').length;
     const inProgress = tasks.filter(t => t.status === 'in_progress').length;
-    const todo = tasks.filter(t => t.status === 'todo').length;
-    const review = tasks.filter(t => t.status === 'review').length;
     const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
     const avgProgress = total > 0 ? Math.round(tasks.reduce((sum, t) => sum + t.progress, 0) / total) : 0;
     
-    // Urgent tasks
-    const urgent = tasks.filter(t => t.priority === 'urgent' && t.status !== 'done').length;
+    // High complexity tasks
+    const highComplexity = tasks.filter(t => t.complexity === 'high' && t.status !== 'done').length;
     
-    // Overdue tasks (simplified - comparing end_date with today)
-    const today = new Date().toISOString().split('T')[0];
-    const overdue = tasks.filter(t => t.end_date < today && t.status !== 'done').length;
+    // Overdue tasks (comparing end_date with today)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const overdue = tasks.filter(t => {
+      const endDate = parseDate(t.end_date);
+      return endDate < today && t.status !== 'done';
+    }).length;
     
-    // Priority breakdown
-    const priorityBreakdown: Record<TaskPriority, number> = {
-      urgent: tasks.filter(t => t.priority === 'urgent').length,
-      high: tasks.filter(t => t.priority === 'high').length,
-      medium: tasks.filter(t => t.priority === 'medium').length,
-      low: tasks.filter(t => t.priority === 'low').length,
+    // Complexity breakdown
+    const complexityBreakdown: Record<TaskComplexity, number> = {
+      high: tasks.filter(t => t.complexity === 'high').length,
+      medium: tasks.filter(t => t.complexity === 'medium').length,
+      low: tasks.filter(t => t.complexity === 'low').length,
     };
     
     // Team workload
@@ -46,35 +61,35 @@ const Dashboard = ({ tasks }: DashboardProps) => {
     // Upcoming deadlines (next 7 days)
     const nextWeek = new Date();
     nextWeek.setDate(nextWeek.getDate() + 7);
-    const nextWeekStr = nextWeek.toISOString().split('T')[0];
+    nextWeek.setHours(23, 59, 59, 999);
     const upcomingDeadlines = tasks
-      .filter(t => t.end_date >= today && t.end_date <= nextWeekStr && t.status !== 'done')
-      .sort((a, b) => a.end_date.localeCompare(b.end_date));
+      .filter(t => {
+        const endDate = parseDate(t.end_date);
+        return endDate >= today && endDate <= nextWeek && t.status !== 'done';
+      })
+      .sort((a, b) => parseDate(a.end_date).getTime() - parseDate(b.end_date).getTime());
     
     return {
-      total, completed, inProgress, todo, review, completionRate, avgProgress,
-      urgent, overdue, priorityBreakdown, teamWorkload, recentTasks, upcomingDeadlines
+      totalProjects, total, completed, inProgress, completionRate, avgProgress,
+      highComplexity, overdue, complexityBreakdown, teamWorkload, recentTasks, upcomingDeadlines
     };
-  }, [tasks]);
+  }, [tasks, projects]);
 
   const getStatusColor = (status: TaskStatus): string => {
     const colors: Record<TaskStatus, string> = {
-      todo: '#9e9e9e',
       in_progress: '#2196f3',
-      review: '#ff9800',
       done: '#4caf50'
     };
     return colors[status];
   };
 
-  const getPriorityColor = (priority: TaskPriority): string => {
-    const colors: Record<TaskPriority, string> = {
+  const getComplexityColor = (complexity: TaskComplexity): string => {
+    const colors: Record<TaskComplexity, string> = {
       low: '#4caf50',
       medium: '#ff9800',
-      high: '#ff5722',
-      urgent: '#f44336'
+      high: '#ff5722'
     };
-    return colors[priority];
+    return colors[complexity];
   };
 
   return (
@@ -87,11 +102,20 @@ const Dashboard = ({ tasks }: DashboardProps) => {
       {/* Key Metrics */}
       <div className="metrics-grid">
         <div className="metric-card primary">
+          <div className="metric-icon">📁</div>
+          <div className="metric-content">
+            <h3>Projects</h3>
+            <div className="metric-value">{stats.totalProjects}</div>
+            <div className="metric-label">Active projects</div>
+          </div>
+        </div>
+
+        <div className="metric-card primary">
           <div className="metric-icon">📋</div>
           <div className="metric-content">
             <h3>Total Tasks</h3>
             <div className="metric-value">{stats.total}</div>
-            <div className="metric-label">All tasks in project</div>
+            <div className="metric-label">All tasks across projects</div>
           </div>
         </div>
 
@@ -116,9 +140,9 @@ const Dashboard = ({ tasks }: DashboardProps) => {
         <div className="metric-card warning">
           <div className="metric-icon">🔥</div>
           <div className="metric-content">
-            <h3>Urgent</h3>
-            <div className="metric-value">{stats.urgent}</div>
-            <div className="metric-label">Requires attention</div>
+            <h3>High Complexity</h3>
+            <div className="metric-value">{stats.highComplexity}</div>
+            <div className="metric-label">Complex tasks</div>
           </div>
         </div>
 
@@ -143,26 +167,10 @@ const Dashboard = ({ tasks }: DashboardProps) => {
               <div 
                 className="status-bar" 
                 style={{ 
-                  width: `${(stats.todo / stats.total) * 100}%`,
-                  backgroundColor: '#9e9e9e'
-                }}
-                title={`To Do: ${stats.todo}`}
-              ></div>
-              <div 
-                className="status-bar" 
-                style={{ 
                   width: `${(stats.inProgress / stats.total) * 100}%`,
                   backgroundColor: '#2196f3'
                 }}
                 title={`In Progress: ${stats.inProgress}`}
-              ></div>
-              <div 
-                className="status-bar" 
-                style={{ 
-                  width: `${(stats.review / stats.total) * 100}%`,
-                  backgroundColor: '#ff9800'
-                }}
-                title={`Review: ${stats.review}`}
               ></div>
               <div 
                 className="status-bar" 
@@ -175,16 +183,8 @@ const Dashboard = ({ tasks }: DashboardProps) => {
             </div>
             <div className="status-legend">
               <div className="legend-item">
-                <span className="legend-dot" style={{ backgroundColor: '#9e9e9e' }}></span>
-                <span>To Do ({stats.todo})</span>
-              </div>
-              <div className="legend-item">
                 <span className="legend-dot" style={{ backgroundColor: '#2196f3' }}></span>
                 <span>In Progress ({stats.inProgress})</span>
-              </div>
-              <div className="legend-item">
-                <span className="legend-dot" style={{ backgroundColor: '#ff9800' }}></span>
-                <span>Review ({stats.review})</span>
               </div>
               <div className="legend-item">
                 <span className="legend-dot" style={{ backgroundColor: '#4caf50' }}></span>
@@ -194,22 +194,22 @@ const Dashboard = ({ tasks }: DashboardProps) => {
           </div>
         </div>
 
-        {/* Priority Breakdown */}
-        <div className="dashboard-card priority-breakdown">
-          <h3>🎯 Priority Breakdown</h3>
-          <div className="priority-bars">
-            {(Object.entries(stats.priorityBreakdown) as [TaskPriority, number][]).map(([priority, count]) => (
-              <div key={priority} className="priority-bar-item">
-                <div className="priority-label">
-                  <span>{priority.charAt(0).toUpperCase() + priority.slice(1)}</span>
-                  <span className="priority-count">{count}</span>
+        {/* Complexity Breakdown */}
+        <div className="dashboard-card complexity-breakdown">
+          <h3>🎯 Complexity Breakdown</h3>
+          <div className="complexity-bars">
+            {(Object.entries(stats.complexityBreakdown) as [TaskComplexity, number][]).map(([complexity, count]) => (
+              <div key={complexity} className="complexity-bar-item">
+                <div className="complexity-label">
+                  <span>{complexity.charAt(0).toUpperCase() + complexity.slice(1)}</span>
+                  <span className="complexity-count">{count}</span>
                 </div>
-                <div className="priority-bar-bg">
+                <div className="complexity-bar-bg">
                   <div 
-                    className="priority-bar-fill" 
+                    className="complexity-bar-fill" 
                     style={{ 
                       width: `${(count / stats.total) * 100}%`,
-                      backgroundColor: getPriorityColor(priority)
+                      backgroundColor: getComplexityColor(complexity)
                     }}
                   ></div>
                 </div>
@@ -261,10 +261,10 @@ const Dashboard = ({ tasks }: DashboardProps) => {
                     <div className="deadline-title">{task.title}</div>
                     <div className="deadline-meta">
                       <span 
-                        className="deadline-priority" 
-                        style={{ backgroundColor: getPriorityColor(task.priority) }}
+                        className="deadline-complexity" 
+                        style={{ backgroundColor: getComplexityColor(task.complexity) }}
                       >
-                        {task.priority}
+                        {task.complexity}
                       </span>
                       <span className="deadline-assignee">{task.assignee}</span>
                     </div>
@@ -367,10 +367,6 @@ const Dashboard = ({ tasks }: DashboardProps) => {
             <div className="progress-stat">
               <span className="stat-value">{stats.inProgress}</span>
               <span className="stat-label">In Progress</span>
-            </div>
-            <div className="progress-stat">
-              <span className="stat-value">{stats.todo}</span>
-              <span className="stat-label">To Do</span>
             </div>
           </div>
         </div>

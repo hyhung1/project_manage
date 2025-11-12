@@ -1,0 +1,323 @@
+.project-view {
+  padding: 0.05rem 2rem 2rem 2rem;
+  max-width: 1400px;
+}
+
+.projects-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  justify-content: flex-start;
+}
+
+.project-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 0.65rem 1.5rem 1.5rem 1.5rem;
+  width: 541px;
+  flex-shrink: 0;
+}
+
+.project-card-header {
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.project-title-section {
+  flex: 1;
+}
+
+.project-type-badge {
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.project-name {
+  font-size: 1.1rem;
+  color: #333;
+  margin: 0 0 0.4rem 0;
+  font-weight: 600;
+}
+
+.project-dates-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.project-dates {
+  color: #666;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.date-arrow {
+  margin: 0 0.3rem;
+}
+
+.project-total-days {
+  color: #888;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.project-description {
+  color: #666;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.project-progress-section {
+  margin-bottom: 0.5rem;
+  padding: 0.8rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.progress-label {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.75rem;
+}
+
+.progress-percentage {
+  font-weight: bold;
+  color: #667eea;
+  font-size: 0.9rem;
+}
+
+.progress-bar-container {
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.4rem;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+  border-radius: 3px;
+}
+
+.progress-details {
+  display: flex;
+  gap: 0.8rem;
+  font-size: 0.7rem;
+  color: #666;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.detail-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.project-tasks-section {
+  margin-top: 0.3rem;
+}
+
+.tasks-header {
+  font-size: 1rem;
+  color: #333;
+  margin: 0 0 1rem 0;
+  font-weight: 600;
+}
+
+.tasks-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  max-height: 500px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.tasks-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tasks-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.tasks-list::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.tasks-list::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.task-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.89rem;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+}
+
+.task-status-indicator {
+  width: 4px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.task-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  gap: 0.5rem;
+}
+
+.task-title {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95rem;
+  flex: 1;
+}
+
+.task-complexity-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  color: white;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.task-meta-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.36rem;
+  font-size: 0.85rem;
+  color: #666;
+  flex-wrap: wrap;
+}
+
+.task-assignee {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.task-status-progress {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.36rem;
+  font-size: 0.85rem;
+  align-items: center;
+}
+
+.task-status-badge {
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: white;
+  font-weight: 600;
+}
+
+.task-progress {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.task-dates {
+  font-size: 0.8rem;
+  color: #888;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.17rem;
+}
+
+.task-date-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.task-date-label {
+  font-weight: 600;
+  color: #555;
+  min-width: 35px;
+}
+
+.task-date-value {
+  color: #666;
+}
+
+.task-duration {
+  display: inline-block;
+  color: #333;
+}
+
+.task-description {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0.5rem 0 0 0;
+  line-height: 1.4;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #999;
+  font-size: 1.1rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .project-card {
+    width: 100%;
+  }
+
+  .tasks-list {
+    grid-template-columns: 1fr;
+  }
+
+  .task-meta-row {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
+

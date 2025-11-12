@@ -21,16 +21,13 @@ app.add_middleware(
 
 # Enums
 class TaskStatus(str, Enum):
-    TODO = "todo"
     IN_PROGRESS = "in_progress"
-    REVIEW = "review"
     DONE = "done"
 
-class TaskPriority(str, Enum):
+class TaskComplexity(str, Enum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
-    URGENT = "urgent"
 
 # Pydantic Models
 class Task(BaseModel):
@@ -38,29 +35,33 @@ class Task(BaseModel):
     title: str
     description: str
     status: TaskStatus
-    priority: TaskPriority
+    complexity: TaskComplexity
     assignee: str
     start_date: str
     end_date: str
     progress: int  # 0-100
     dependencies: List[int] = []
+    project_id: Optional[int] = None
+    project_name: Optional[str] = None
 
 class TaskCreate(BaseModel):
     title: str
     description: str
     status: TaskStatus
-    priority: TaskPriority
+    complexity: TaskComplexity
     assignee: str
     start_date: str
     end_date: str
     progress: int = 0
     dependencies: List[int] = []
+    project_id: Optional[int] = None
+    project_name: Optional[str] = None
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     status: Optional[TaskStatus] = None
-    priority: Optional[TaskPriority] = None
+    complexity: Optional[TaskComplexity] = None
     assignee: Optional[str] = None
     start_date: Optional[str] = None
     end_date: Optional[str] = None
@@ -73,7 +74,24 @@ def load_sample_data():
     sample_data_path = os.path.join(os.path.dirname(__file__), 'sample_data.json')
     try:
         with open(sample_data_path, 'r') as f:
-            return json.load(f)
+            data = json.load(f)
+            # Check if data has the new structure with projects
+            if isinstance(data, dict) and 'projects' in data:
+                # Flatten tasks from all projects
+                all_tasks = []
+                for project in data['projects']:
+                    for task in project.get('tasks', []):
+                        # Add project_id and project_name to each task
+                        task['project_id'] = project['id']
+                        task['project_name'] = project['name']
+                        all_tasks.append(task)
+                return all_tasks
+            # If it's the old format (flat list), return as is
+            elif isinstance(data, list):
+                return data
+            else:
+                print(f"Warning: Unexpected data format in {sample_data_path}. Starting with empty task list.")
+                return []
     except FileNotFoundError:
         print(f"Warning: {sample_data_path} not found. Starting with empty task list.")
         return []
@@ -81,8 +99,23 @@ def load_sample_data():
         print(f"Error: Invalid JSON in {sample_data_path}. Starting with empty task list.")
         return []
 
+# Function to load projects data
+def load_projects_data():
+    """Load projects from sample_data.json file"""
+    sample_data_path = os.path.join(os.path.dirname(__file__), 'sample_data.json')
+    try:
+        with open(sample_data_path, 'r') as f:
+            data = json.load(f)
+            if isinstance(data, dict) and 'projects' in data:
+                return data['projects']
+            else:
+                return []
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
 # In-memory database - loaded from sample_data.json
 tasks_db = load_sample_data()
+projects_db = load_projects_data()
 
 # Team members database
 team_members = [
@@ -96,22 +129,6 @@ team_members = [
     },
     {
         "id": 2,
-        "name": "Jane Smith",
-        "role": "Backend Developer",
-        "email": "jane.smith@example.com",
-        "avatar": "JS",
-        "active_tasks": 0
-    },
-    {
-        "id": 3,
-        "name": "Sarah Johnson",
-        "role": "Frontend Developer",
-        "email": "sarah.johnson@example.com",
-        "avatar": "SJ",
-        "active_tasks": 0
-    },
-    {
-        "id": 4,
         "name": "Mike Brown",
         "role": "DevOps Engineer",
         "email": "mike.brown@example.com",
@@ -187,9 +204,7 @@ def delete_task(task_id: int):
 def get_status_counts():
     """Get count of tasks by status"""
     counts = {
-        "todo": 0,
         "in_progress": 0,
-        "review": 0,
         "done": 0
     }
     for task in tasks_db:
@@ -202,35 +217,35 @@ def get_team_members():
     update_team_workload()
     return team_members
 
+@app.get("/api/projects")
+def get_projects():
+    """Get all projects with their tasks"""
+    return projects_db
+
 @app.get("/api/statistics")
 def get_statistics():
     """Get project statistics and analytics"""
     total = len(tasks_db)
     completed = len([t for t in tasks_db if t["status"] == "done"])
     in_progress = len([t for t in tasks_db if t["status"] == "in_progress"])
-    todo = len([t for t in tasks_db if t["status"] == "todo"])
-    review = len([t for t in tasks_db if t["status"] == "review"])
     
     avg_progress = sum(t["progress"] for t in tasks_db) / total if total > 0 else 0
     completion_rate = (completed / total * 100) if total > 0 else 0
     
-    # Priority breakdown
-    priority_breakdown = {
-        "urgent": len([t for t in tasks_db if t["priority"] == "urgent"]),
-        "high": len([t for t in tasks_db if t["priority"] == "high"]),
-        "medium": len([t for t in tasks_db if t["priority"] == "medium"]),
-        "low": len([t for t in tasks_db if t["priority"] == "low"])
+    # Complexity breakdown
+    complexity_breakdown = {
+        "high": len([t for t in tasks_db if t["complexity"] == "high"]),
+        "medium": len([t for t in tasks_db if t["complexity"] == "medium"]),
+        "low": len([t for t in tasks_db if t["complexity"] == "low"])
     }
     
     return {
         "total_tasks": total,
         "completed": completed,
         "in_progress": in_progress,
-        "todo": todo,
-        "review": review,
         "avg_progress": round(avg_progress, 2),
         "completion_rate": round(completion_rate, 2),
-        "priority_breakdown": priority_breakdown
+        "complexity_breakdown": complexity_breakdown
     }
 
 if __name__ == "__main__":

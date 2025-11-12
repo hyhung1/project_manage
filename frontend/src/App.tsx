@@ -5,13 +5,15 @@ import TaskManagement from './components/TaskManagement';
 import GanttChart from './components/GanttChart';
 import KanbanBoard from './components/KanbanBoard';
 import CalendarView from './components/CalendarView';
-import { Task, TaskCreate, TaskUpdate } from './types';
+import ProjectView from './components/ProjectView';
+import { Task, TaskCreate, TaskUpdate, Project } from './types';
 
-type ViewType = 'dashboard' | 'tasks' | 'gantt' | 'kanban' | 'calendar';
+type ViewType = 'dashboard' | 'projects' | 'tasks' | 'gantt' | 'kanban' | 'calendar';
 
 function App() {
   const [activeView, setActiveView] = useState<ViewType>('dashboard');
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   // Use environment variable or get from window location
@@ -28,18 +30,33 @@ function App() {
   const API_URL = getApiUrl();
 
   useEffect(() => {
-    fetchTasks();
+    fetchData();
   }, []);
+
+  const fetchData = async (): Promise<void> => {
+    try {
+      const [tasksResponse, projectsResponse] = await Promise.all([
+        fetch(`${API_URL}/api/tasks`),
+        fetch(`${API_URL}/api/projects`)
+      ]);
+      const tasksData: Task[] = await tasksResponse.json();
+      const projectsData: Project[] = await projectsResponse.json();
+      setTasks(tasksData);
+      setProjects(projectsData);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      setLoading(false);
+    }
+  };
 
   const fetchTasks = async (): Promise<void> => {
     try {
       const response = await fetch(`${API_URL}/api/tasks`);
       const data: Task[] = await response.json();
       setTasks(data);
-      setLoading(false);
     } catch (error) {
       console.error('Error fetching tasks:', error);
-      setLoading(false);
     }
   };
 
@@ -102,22 +119,28 @@ function App() {
             🏠 Dashboard
           </button>
           <button
+            className={activeView === 'projects' ? 'active' : ''}
+            onClick={() => setActiveView('projects')}
+          >
+            📁 Projects
+          </button>
+          <button
             className={activeView === 'tasks' ? 'active' : ''}
             onClick={() => setActiveView('tasks')}
           >
             📝 Tasks
           </button>
           <button
-            className={activeView === 'kanban' ? 'active' : ''}
-            onClick={() => setActiveView('kanban')}
-          >
-            📋 Kanban
-          </button>
-          <button
             className={activeView === 'gantt' ? 'active' : ''}
             onClick={() => setActiveView('gantt')}
           >
             📊 Gantt
+          </button>
+          <button
+            className={activeView === 'kanban' ? 'active' : ''}
+            onClick={() => setActiveView('kanban')}
+          >
+            📋 Kanban
           </button>
           <button
             className={activeView === 'calendar' ? 'active' : ''}
@@ -130,11 +153,15 @@ function App() {
 
       <main className="app-content">
         {activeView === 'dashboard' && (
-          <Dashboard tasks={tasks} />
+          <Dashboard tasks={tasks} projects={projects} />
+        )}
+        {activeView === 'projects' && (
+          <ProjectView projects={projects} />
         )}
         {activeView === 'tasks' && (
           <TaskManagement
             tasks={tasks}
+            projects={projects}
             onUpdateTask={updateTask}
             onCreateTask={createTask}
             onDeleteTask={deleteTask}

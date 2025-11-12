@@ -45,7 +45,7 @@
 }
 
 .gantt-sidebar {
-  width: 300px;
+  width: 350px;
   flex-shrink: 0;
   border-right: 1px solid #e0e0e0;
   background: #f8f9fa;
@@ -94,6 +94,11 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.project-prefix {
+  color: #667eea;
+  font-weight: 700;
 }
 
 .task-assignee-small {
@@ -149,13 +154,13 @@
 .gantt-timeline {
   display: flex;
   position: relative;
-  min-height: 500px;
 }
 
 .gantt-day-column {
   flex-shrink: 0;
   border-right: 1px solid #e0e0e0;
   min-width: 60px;
+  height: 100%;
 }
 
 .gantt-day-column.weekend {
