@@ -1,86 +1,89 @@
-# Project Management App 📊
+# 📊 Project Management Application
 
-A modern, feature-rich project management application built with React (Frontend) and FastAPI (Backend).
+A full-stack project management application with multiple visualization views including Projects overview, Task management, Gantt charts, Kanban boards, and Calendar views. Built with FastAPI backend and React TypeScript frontend.
 
-## Features
+## ✨ Features
 
-### 1. 📝 Task Management
-- View all tasks in a detailed table format
-- Create, edit, and delete tasks
-- Filter tasks by status (To Do, In Progress, Review, Done)
-- Sort tasks by ID, priority, or progress
-- Track task details including:
-  - Title and description
-  - Status and priority
-  - Assignee
-  - Start and end dates
-  - Progress percentage
-  - Task dependencies
-- Real-time summary statistics
+### Project Management
+- **Create, edit, and delete projects** with different types (Budgetary, EPC Bidding, Awarded)
+- **Project overview** with statistics and progress tracking
+- **Project grouping** to organize related tasks
+- **Date range management** for project timelines
 
-### 2. 📅 Gantt Chart
-- Visual timeline view of all tasks
-- Color-coded by priority (Urgent, High, Medium, Low)
-- Shows task duration and progress
-- Displays task dependencies
-- Weekend highlighting
-- Interactive tooltips
-- Project timeline overview
+### Task Management
+- **Comprehensive task CRUD operations** (Create, Read, Update, Delete)
+- **Task properties**: title, description, status, complexity, assignee, dates, progress, dependencies
+- **Multiple view modes**: Flat view and Grouped by project
+- **Advanced filtering**: by status (All, In Progress, Done) and by project
+- **Sorting options**: by ID, complexity, progress, or project
+- **Drag-and-drop support** for easy task reorganization
+- **Progress tracking** with visual progress bars (0-100%)
+- **Task complexity levels**: Low, Medium, High
 
-### 3. 📋 Kanban Board
-- Drag-and-drop interface
-- Four columns: To Do, In Progress, Review, Done
-- Visual task cards with:
-  - Priority indicators
-  - Assignee avatars
-  - Progress bars
-  - Date information
-  - Dependencies
-- Real-time status updates
+### Multiple Visualization Views
 
-## Technology Stack
+#### 📁 Projects View
+- Overview of all projects with their tasks
+- Project statistics: total tasks, completion rate, average progress
+- Color-coded project types
+- Task breakdown by status and complexity
+
+#### 📝 Tasks View
+- Detailed task management interface
+- Filter and sort capabilities
+- Quick edit and delete actions
+- Create tasks with project association
+
+#### 📊 Gantt Chart
+- Visual timeline representation of tasks
+- Task dependencies visualization
+- Date range overview
+- Interactive task bars with progress indicators
+
+#### 📋 Kanban Board
+- Drag-and-drop task cards between status columns
+- Visual task organization by status (In Progress, Done)
+- Quick status updates via drag-and-drop
+- Color-coded complexity indicators
+
+#### 📅 Calendar View
+- Monthly calendar with task visualization
+- Task dates and deadlines overview
+- Visual indicators for task complexity and status
+- Navigation between months
+
+### Team Management
+- Team member tracking
+- Task assignment to team members
+- Workload visualization
+
+### Data Persistence
+- Automatic saving to JSON file
+- Load sample data on startup
+- Changes persist across server restarts
+
+## 🛠️ Technology Stack
 
 ### Backend
-- **FastAPI**: Modern, fast Python web framework
-- **Pydantic**: Data validation using Python type annotations
-- **Uvicorn**: ASGI server for running FastAPI
+- **FastAPI** - Modern Python web framework
+- **Pydantic** - Data validation using Python type annotations
+- **Uvicorn** - ASGI server for production deployment
+- **Python 3.8+** - Programming language
 
 ### Frontend
-- **React**: UI library for building interactive interfaces
-- **Vite**: Next-generation frontend build tool
-- **CSS3**: Modern styling with gradients and animations
+- **React 18** - UI library
+- **TypeScript** - Type-safe JavaScript
+- **Vite** - Fast build tool and dev server
+- **Tailwind CSS** - Utility-first CSS framework
+- **ESLint** - Code linting and formatting
 
-## Project Structure
+## 📋 Prerequisites
 
-```
-proposal_management/
-├── backend/
-│   ├── main.py              # FastAPI application with API endpoints
-│   └── requirements.txt     # Python dependencies
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── TaskManagement.jsx
-│   │   │   ├── TaskManagement.css
-│   │   │   ├── GanttChart.jsx
-│   │   │   ├── GanttChart.css
-│   │   │   ├── KanbanBoard.jsx
-│   │   │   └── KanbanBoard.css
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-└── README.md
-```
+- **Python 3.8 or higher**
+- **Node.js 16 or higher**
+- **npm or yarn** package manager
 
-## Installation & Setup
-
-### Prerequisites
-- Python 3.8 or higher
-- Node.js 16 or higher
-- npm or yarn
+## 🚀 Installation & Setup
 
 ### Backend Setup
 
@@ -89,14 +92,14 @@ proposal_management/
 cd backend
 ```
 
-2. Create a virtual environment (optional but recommended):
+2. Create a virtual environment (recommended):
 ```bash
+# Windows
 python -m venv venv
-
-# On Windows
 venv\Scripts\activate
 
-# On macOS/Linux
+# macOS/Linux
+python3 -m venv venv
 source venv/bin/activate
 ```
 
@@ -105,20 +108,16 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-4. Run the FastAPI server:
+4. Run the backend server:
 ```bash
 python main.py
 ```
 
-The backend will start at `http://localhost:8000`
-
-You can access the interactive API documentation at:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
+The backend API will be available at `http://localhost:8000`
 
 ### Frontend Setup
 
-1. Open a new terminal and navigate to the frontend directory:
+1. Navigate to the frontend directory:
 ```bash
 cd frontend
 ```
@@ -128,155 +127,240 @@ cd frontend
 npm install
 ```
 
-3. Start the development server:
+3. Run the development server:
 ```bash
 npm run dev
 ```
 
-The frontend will start at `http://localhost:3000`
+The frontend will be available at `http://localhost:5173`
 
-## Usage
+## 🌐 Network Access
 
-1. **Start the Backend**: Run the FastAPI server first (port 8000)
-2. **Start the Frontend**: Run the React development server (port 3000)
-3. **Open Browser**: Navigate to `http://localhost:3000`
-4. **Switch Views**: Use the navigation tabs to switch between Task Management, Gantt Chart, and Kanban Board
+The application supports network access, allowing you to access it from other devices on the same network.
 
-## Sample Data
+### Backend Network Access
 
-The application comes pre-loaded with 10 sample tasks representing a typical software development project:
+The backend is configured to accept connections from any IP address (`0.0.0.0:8000`).
 
-- Project Setup (Completed)
-- Database Design (Completed)
-- API Development (In Progress)
-- Frontend UI Components (In Progress)
-- Authentication System (Review)
-- Testing (To Do)
-- Documentation (To Do)
-- Deployment Setup (To Do)
-- Performance Optimization (To Do)
-- User Feedback Integration (To Do)
+### Frontend Network Access
 
-## API Endpoints
+To access the frontend from other devices:
+
+1. Start the Vite dev server with the `--host` flag:
+```bash
+npm run dev -- --host
+```
+
+2. Access the application using your machine's IP address:
+```
+http://YOUR_IP_ADDRESS:5173
+```
+
+The frontend will automatically connect to the backend using the same hostname, so no additional configuration is needed.
+
+## 📁 Project Structure
+
+```
+proposal_management/
+├── backend/
+│   ├── main.py              # FastAPI application and API endpoints
+│   ├── requirements.txt     # Python dependencies
+│   └── sample_data.json     # Data persistence file
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── CalendarView.tsx    # Calendar visualization
+│   │   │   ├── GanttChart.tsx      # Gantt chart view
+│   │   │   ├── KanbanBoard.tsx     # Kanban board view
+│   │   │   ├── ProjectView.tsx     # Projects overview
+│   │   │   └── TaskManagement.tsx  # Task management interface
+│   │   ├── types/
+│   │   │   └── index.ts            # TypeScript type definitions
+│   │   ├── App.tsx                  # Main application component
+│   │   ├── main.tsx                 # Application entry point
+│   │   └── index.css                # Global styles
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   └── tailwind.config.js
+└── README.md
+```
+
+## 🔌 API Endpoints
 
 ### Tasks
-- `GET /api/tasks` - Get all tasks (with optional status filter)
-- `GET /api/tasks/{task_id}` - Get a specific task
-- `POST /api/tasks` - Create a new task
-- `PUT /api/tasks/{task_id}` - Update a task
-- `DELETE /api/tasks/{task_id}` - Delete a task
-- `GET /api/tasks/status/counts` - Get task counts by status
+- `GET /api/tasks` - Get all tasks (optional status filter)
+- `GET /api/tasks/{task_id}` - Get specific task
+- `POST /api/tasks` - Create new task
+- `PUT /api/tasks/{task_id}` - Update task
+- `DELETE /api/tasks/{task_id}` - Delete task
+- `GET /api/tasks/status/counts` - Get task count by status
 
-### Request/Response Examples
+### Projects
+- `GET /api/projects` - Get all projects with their tasks
+- `POST /api/projects` - Create new project
+- `PUT /api/projects/{project_id}` - Update project
+- `DELETE /api/projects/{project_id}` - Delete project and all its tasks
 
-**Create Task:**
-```json
-POST /api/tasks
+### Team & Statistics
+- `GET /api/team` - Get all team members
+- `GET /api/statistics` - Get project statistics and analytics
+
+### API Documentation
+Once the backend is running, visit:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## 💾 Data Model
+
+### Task
+```typescript
 {
-  "title": "New Feature",
-  "description": "Implement new feature",
-  "status": "todo",
-  "priority": "high",
-  "assignee": "John Doe",
-  "start_date": "2024-11-15",
-  "end_date": "2024-11-20",
-  "progress": 0,
-  "dependencies": []
+  id: number;
+  title: string;
+  description: string;
+  status: 'in_progress' | 'done';
+  complexity: 'low' | 'medium' | 'high';
+  assignee: string;
+  start_date: string;  // Format: DD-MM-YYYY
+  end_date: string;    // Format: DD-MM-YYYY
+  progress: number;    // 0-100
+  dependencies: number[];
+  project_id?: number;
+  project_name?: string;
 }
 ```
 
-**Update Task:**
-```json
-PUT /api/tasks/1
+### Project
+```typescript
 {
-  "status": "in_progress",
-  "progress": 50
+  id: number;
+  name: string;
+  description: string;
+  type: 'Budgetary' | 'EPC Bidding' | 'Awarded';
+  start_date: string;  // Format: DD-MM-YYYY
+  end_date: string;    // Format: DD-MM-YYYY
+  tasks: Task[];
 }
 ```
 
-## Features in Detail
+## 🎨 UI Features
 
-### Task Management
-- **Filtering**: Filter tasks by status to focus on specific work stages
-- **Sorting**: Sort by ID, priority, or progress to organize your view
-- **CRUD Operations**: Full create, read, update, and delete functionality
-- **Progress Tracking**: Visual progress bars showing completion percentage
-- **Modal Forms**: Clean, user-friendly forms for creating and editing tasks
+- **Responsive Design** - Works on desktop, tablet, and mobile devices
+- **Color-coded Elements** - Visual indicators for status, complexity, and project types
+- **Interactive Components** - Drag-and-drop, modals, tooltips
+- **Real-time Updates** - Immediate reflection of changes across all views
+- **Persistent State** - View preferences saved to localStorage
+- **Modern UI** - Clean, professional interface with Tailwind CSS
 
-### Gantt Chart
-- **Timeline View**: See your entire project timeline at a glance
-- **Visual Dependencies**: Understand task relationships
-- **Progress Visualization**: See completion status within timeline bars
-- **Date Navigation**: Easily identify start and end dates
-- **Weekend Highlighting**: Distinguish work days from weekends
+## 🔧 Development
 
-### Kanban Board
-- **Drag & Drop**: Intuitive task movement between columns
-- **Status Workflow**: Clear visualization of task progression
-- **Card Details**: Comprehensive information on each task card
-- **Avatar System**: Visual assignee identification
-- **Empty States**: Clear indicators when columns are empty
+### Backend Development
 
-## Browser Support
+Run with auto-reload:
+```bash
+cd backend
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
 
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
+### Frontend Development
 
-## Development
+The Vite dev server includes:
+- Hot Module Replacement (HMR)
+- Fast refresh
+- TypeScript checking
+- ESLint integration
 
-### Build for Production
+Run linting:
+```bash
+cd frontend
+npm run lint
+```
 
-**Frontend:**
+Build for production:
+```bash
+npm run build
+```
+
+Preview production build:
+```bash
+npm run preview
+```
+
+## 📝 Sample Data
+
+The application comes with sample data (`backend/sample_data.json`) including:
+- Multiple projects with different types
+- Various tasks with different complexities and statuses
+- Task assignments to team members
+- Realistic project timelines
+
+The data file is automatically updated when changes are made through the API.
+
+## 🚀 Production Deployment
+
+### Backend
+For production deployment, consider:
+- Setting specific CORS origins instead of `"*"`
+- Using environment variables for configuration
+- Deploying with a production ASGI server (Uvicorn with workers)
+- Using a proper database (PostgreSQL, MongoDB) instead of JSON file
+- Adding authentication and authorization
+
+### Frontend
+Build the production bundle:
 ```bash
 cd frontend
 npm run build
 ```
 
-The production build will be in the `frontend/dist` directory.
+The `dist` folder will contain the optimized production build ready for deployment to:
+- Netlify
+- Vercel
+- GitHub Pages
+- Any static hosting service
 
-**Backend:**
-The FastAPI backend is production-ready. For deployment, consider using:
-- Gunicorn with Uvicorn workers
-- Docker containers
-- Cloud platforms (AWS, GCP, Azure)
+Set the `VITE_API_URL` environment variable to point to your production API.
 
-## Future Enhancements
+## 🤝 Contributing
 
-Potential features to add:
-- User authentication and authorization
-- Real-time collaboration with WebSockets
-- File attachments for tasks
-- Comments and activity logs
-- Email notifications
-- Calendar integration
-- Export to PDF/Excel
-- Dark mode
-- Mobile responsive design improvements
-- Team management
-- Project templates
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-## Troubleshooting
+## 📄 License
 
-### Backend Issues
-- **Port already in use**: Change the port in `main.py` (line at bottom: `uvicorn.run(app, host="0.0.0.0", port=8000)`)
-- **Module not found**: Ensure virtual environment is activated and dependencies are installed
+This project is open source and available for personal and commercial use.
 
-### Frontend Issues
-- **Port 3000 already in use**: Change the port in `vite.config.js`
-- **API connection failed**: Ensure backend is running on port 8000
-- **npm install errors**: Try deleting `node_modules` and `package-lock.json`, then run `npm install` again
+## 👥 Team Members (Default)
 
-## License
+- John Doe - Full Stack Developer
+- Mike Brown - DevOps Engineer
 
-MIT License - feel free to use this project for learning or as a base for your own applications.
+Team members can be managed through the API or by modifying the backend code.
 
-## Contributing
+## 🐛 Known Issues & Future Enhancements
 
-Contributions are welcome! Feel free to submit issues or pull requests.
+### Potential Enhancements
+- [ ] User authentication and authorization
+- [ ] Real-time collaboration with WebSockets
+- [ ] File attachments for tasks
+- [ ] Comments and activity logs
+- [ ] Email notifications
+- [ ] Export to PDF/Excel
+- [ ] Time tracking functionality
+- [ ] Resource allocation charts
+- [ ] Advanced reporting and analytics
+- [ ] Mobile app
+
+## 📞 Support
+
+For issues, questions, or suggestions, please open an issue in the repository.
 
 ---
 
-**Happy Project Managing! 🚀**
+**Built with ❤️ using FastAPI and React**
 
