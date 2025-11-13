@@ -57,3 +57,11 @@ export interface TaskUpdate {
   dependencies?: number[];
 }
 
+export interface ProjectCreate {
+  name: string;
+  description: string;
+  type: ProjectType;
+  start_date: string;
+  end_date: string;
+}
+

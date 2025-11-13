@@ -6,7 +6,7 @@
       "description": "",
       "type": "Awarded",
       "start_date": "01-11-2025",
-      "end_date": "25-11-2025",
+      "end_date": "26-11-2025",
       "tasks": [
         {
           "id": 1,
@@ -15,21 +15,21 @@
           "status": "done",
           "complexity": "high",
           "assignee": "John Doe",
-          "start_date": "01-11-2025",
-          "end_date": "10-11-2025",
+          "start_date": "03-11-2025",
+          "end_date": "18-11-2025",
           "progress": 100,
           "dependencies": []
         },
         {
           "id": 2,
-          "title": "PAGA",
+          "title": "Meteo",
           "description": "",
           "status": "in_progress",
           "complexity": "high",
-          "assignee": "Mike Brown",
-          "start_date": "05-11-2025",
-          "end_date": "18-11-2025",
-          "progress": 65,
+          "assignee": "John Doe",
+          "start_date": "06-11-2025",
+          "end_date": "20-11-2025",
+          "progress": 70,
           "dependencies": []
         },
         {
@@ -39,8 +39,8 @@
           "status": "in_progress",
           "complexity": "medium",
           "assignee": "John Doe",
-          "start_date": "08-11-2025",
-          "end_date": "20-11-2025",
+          "start_date": "03-11-2025",
+          "end_date": "15-11-2025",
           "progress": 40,
           "dependencies": []
         },
@@ -51,8 +51,8 @@
           "status": "in_progress",
           "complexity": "medium",
           "assignee": "Mike Brown",
-          "start_date": "12-11-2025",
-          "end_date": "22-11-2025",
+          "start_date": "03-11-2025",
+          "end_date": "12-11-2025",
           "progress": 80,
           "dependencies": []
         },
@@ -60,13 +60,13 @@
           "id": 5,
           "title": "VHF",
           "description": "",
-          "status": "in_progress",
+          "status": "done",
           "complexity": "medium",
           "assignee": "John Doe",
-          "start_date": "15-11-2025",
-          "end_date": "25-11-2025",
-          "progress": 0,
-          "dependencies": [4]
+          "start_date": "03-11-2025",
+          "end_date": "12-11-2025",
+          "progress": 100,
+          "dependencies": []
         }
       ]
     },
@@ -75,56 +75,162 @@
       "name": "PTSC - SCADA and Telecom - Omon Pipeline",
       "description": "",
       "type": "Awarded",
-      "start_date": "01-11-2025",
-      "end_date": "30-11-2025",
+      "start_date": "07-11-2025",
+      "end_date": "21-11-2025",
       "tasks": [
         {
-          "id": 6,
+          "id": 1,
           "title": "CCTV",
           "description": "",
           "status": "done",
           "complexity": "high",
           "assignee": "Mike Brown",
-          "start_date": "01-11-2025",
-          "end_date": "12-11-2025",
+          "start_date": "09-11-2025",
+          "end_date": "22-11-2025",
           "progress": 100,
           "dependencies": []
         },
         {
-          "id": 7,
+          "id": 2,
           "title": "Meteo",
           "description": "",
-          "status": "in_progress",
+          "status": "done",
           "complexity": "high",
           "assignee": "John Doe",
           "start_date": "06-11-2025",
           "end_date": "20-11-2025",
-          "progress": 55,
+          "progress": 100,
           "dependencies": []
         },
         {
-          "id": 8,
+          "id": 3,
           "title": "Crane",
           "description": "",
           "status": "in_progress",
           "complexity": "medium",
           "assignee": "Mike Brown",
-          "start_date": "16-11-2025",
-          "end_date": "28-11-2025",
+          "start_date": "08-11-2025",
+          "end_date": "13-11-2025",
           "progress": 0,
           "dependencies": []
         },
         {
-          "id": 9,
+          "id": 4,
           "title": "Cabinet",
           "description": "",
           "status": "in_progress",
           "complexity": "low",
           "assignee": "John Doe",
-          "start_date": "18-11-2025",
-          "end_date": "30-11-2025",
+          "start_date": "08-11-2025",
+          "end_date": "13-11-2025",
           "progress": 0,
-          "dependencies": [8]
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "ABC",
+      "description": "",
+      "type": "EPC Bidding",
+      "start_date": "02-12-2025",
+      "end_date": "20-12-2025",
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Meteo",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "03-12-2025",
+          "end_date": "12-12-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 2,
+          "title": "CCTV",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "high",
+          "assignee": "John Doe",
+          "start_date": "03-12-2025",
+          "end_date": "18-12-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 3,
+          "title": "Immarsat",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "low",
+          "assignee": "Mike Brown",
+          "start_date": "03-12-2025",
+          "end_date": "10-12-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 4,
+          "title": "Crane",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "low",
+          "assignee": "Mike Brown",
+          "start_date": "03-12-2025",
+          "end_date": "10-12-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 5,
+          "title": "UHF",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "03-12-2025",
+          "end_date": "15-12-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 6,
+          "title": "VHF",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "03-12-2025",
+          "end_date": "15-12-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 7,
+          "title": "Tel",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "03-12-2025",
+          "end_date": "18-12-2025",
+          "progress": 0,
+          "dependencies": []
+        },
+        {
+          "id": 8,
+          "title": "Cabinet12345",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "03-12-2025",
+          "end_date": "19-12-2025",
+          "progress": 0,
+          "dependencies": []
         }
       ]
     }

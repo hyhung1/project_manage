@@ -29,6 +29,11 @@ class TaskComplexity(str, Enum):
     MEDIUM = "medium"
     HIGH = "high"
 
+class ProjectType(str, Enum):
+    BUDGETARY = "Budgetary"
+    EPC_BIDDING = "EPC Bidding"
+    AWARDED = "Awarded"
+
 # Pydantic Models
 class Task(BaseModel):
     id: int
@@ -68,6 +73,22 @@ class TaskUpdate(BaseModel):
     progress: Optional[int] = None
     dependencies: Optional[List[int]] = None
 
+class Project(BaseModel):
+    id: int
+    name: str
+    description: str
+    type: ProjectType
+    start_date: str
+    end_date: str
+    tasks: List[Task] = []
+
+class ProjectCreate(BaseModel):
+    name: str
+    description: str
+    type: ProjectType
+    start_date: str
+    end_date: str
+
 # Function to load sample data from JSON file
 def load_sample_data():
     """Load tasks from sample_data.json file"""
@@ -77,10 +98,14 @@ def load_sample_data():
             data = json.load(f)
             # Check if data has the new structure with projects
             if isinstance(data, dict) and 'projects' in data:
-                # Flatten tasks from all projects
+                # Flatten tasks from all projects and assign globally unique IDs
                 all_tasks = []
+                global_id = 1
                 for project in data['projects']:
                     for task in project.get('tasks', []):
+                        # Assign globally unique ID (ignore the project-local ID in JSON)
+                        task['id'] = global_id
+                        global_id += 1
                         # Add project_id and project_name to each task
                         task['project_id'] = project['id']
                         task['project_name'] = project['name']
@@ -112,6 +137,44 @@ def load_projects_data():
                 return []
     except (FileNotFoundError, json.JSONDecodeError):
         return []
+
+# Function to save data back to JSON file
+def save_data_to_json():
+    """Save current tasks and projects back to sample_data.json"""
+    sample_data_path = os.path.join(os.path.dirname(__file__), 'sample_data.json')
+    
+    # Reconstruct the projects structure with their tasks
+    projects_with_tasks = []
+    for project in projects_db:
+        project_copy = project.copy()
+        # Get all tasks for this project
+        project_tasks = [task for task in tasks_db if task.get('project_id') == project['id']]
+        
+        # Remove project_id and project_name from tasks, and renumber with project-local IDs
+        clean_tasks = []
+        local_id = 1
+        for task in project_tasks:
+            task_copy = task.copy()
+            task_copy.pop('project_id', None)
+            task_copy.pop('project_name', None)
+            # Assign project-local ID for easier JSON editing
+            task_copy['id'] = local_id
+            local_id += 1
+            clean_tasks.append(task_copy)
+        project_copy['tasks'] = clean_tasks
+        projects_with_tasks.append(project_copy)
+    
+    data = {
+        "projects": projects_with_tasks
+    }
+    
+    try:
+        with open(sample_data_path, 'w') as f:
+            json.dump(data, f, indent=2)
+        return True
+    except Exception as e:
+        print(f"Error saving data to JSON: {e}")
+        return False
 
 # In-memory database - loaded from sample_data.json
 tasks_db = load_sample_data()
@@ -168,12 +231,14 @@ def get_task(task_id: int):
 @app.post("/api/tasks", response_model=Task)
 def create_task(task: TaskCreate):
     """Create a new task"""
+    # Keep using global unique ID for backend operations
     new_id = max([t["id"] for t in tasks_db]) + 1 if tasks_db else 1
     new_task = {
         "id": new_id,
-        **task.dict()
+        **task.model_dump()
     }
     tasks_db.append(new_task)
+    save_data_to_json()  # Persist to file
     return new_task
 
 @app.put("/api/tasks/{task_id}", response_model=Task)
@@ -183,10 +248,11 @@ def update_task(task_id: int, task_update: TaskUpdate):
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     
-    update_data = task_update.dict(exclude_unset=True)
+    update_data = task_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         task[key] = value
     
+    save_data_to_json()  # Persist to file
     return task
 
 @app.delete("/api/tasks/{task_id}")
@@ -198,6 +264,7 @@ def delete_task(task_id: int):
         raise HTTPException(status_code=404, detail="Task not found")
     
     tasks_db = [t for t in tasks_db if t["id"] != task_id]
+    save_data_to_json()  # Persist to file
     return {"message": "Task deleted successfully"}
 
 @app.get("/api/tasks/status/counts")
@@ -220,7 +287,72 @@ def get_team_members():
 @app.get("/api/projects")
 def get_projects():
     """Get all projects with their tasks"""
-    return projects_db
+    # Build projects with fresh task data from tasks_db
+    projects_with_fresh_tasks = []
+    for project in projects_db:
+        project_copy = project.copy()
+        # Get all tasks for this project from tasks_db (which is always up-to-date)
+        project_tasks = [task for task in tasks_db if task.get('project_id') == project['id']]
+        project_copy['tasks'] = project_tasks
+        projects_with_fresh_tasks.append(project_copy)
+    return projects_with_fresh_tasks
+
+@app.post("/api/projects", response_model=Project)
+def create_project(project: ProjectCreate):
+    """Create a new project"""
+    new_id = max([p["id"] for p in projects_db]) + 1 if projects_db else 1
+    new_project = {
+        "id": new_id,
+        **project.model_dump(),
+        "tasks": []
+    }
+    projects_db.append(new_project)
+    save_data_to_json()  # Persist to file
+    return new_project
+
+@app.put("/api/projects/{project_id}", response_model=Project)
+def update_project(project_id: int, project_update: ProjectCreate):
+    """Update an existing project"""
+    project = next((p for p in projects_db if p["id"] == project_id), None)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Update project fields
+    update_data = project_update.model_dump()
+    for key, value in update_data.items():
+        if key != "tasks":  # Don't overwrite tasks
+            project[key] = value
+    
+    # Update project_name in all tasks that belong to this project
+    for task in tasks_db:
+        if task.get("project_id") == project_id:
+            task["project_name"] = project["name"]
+    
+    save_data_to_json()  # Persist to file
+    
+    # Return project with fresh tasks
+    project_copy = project.copy()
+    project_tasks = [task for task in tasks_db if task.get('project_id') == project_id]
+    project_copy['tasks'] = project_tasks
+    return project_copy
+
+@app.delete("/api/projects/{project_id}")
+def delete_project(project_id: int):
+    """Delete a project and all its tasks"""
+    global projects_db, tasks_db
+    
+    project = next((p for p in projects_db if p["id"] == project_id), None)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Remove all tasks associated with this project
+    tasks_db = [t for t in tasks_db if t.get("project_id") != project_id]
+    
+    # Remove the project
+    projects_db = [p for p in projects_db if p["id"] != project_id]
+    
+    save_data_to_json()  # Persist to file
+    return {"message": f"Project '{project['name']}' and all its tasks deleted successfully"}
 
 @app.get("/api/statistics")
 def get_statistics():

@@ -1,17 +1,15 @@
 import { useState, useEffect } from 'react';
-import './App.css';
-import Dashboard from './components/Dashboard';
 import TaskManagement from './components/TaskManagement';
 import GanttChart from './components/GanttChart';
 import KanbanBoard from './components/KanbanBoard';
 import CalendarView from './components/CalendarView';
 import ProjectView from './components/ProjectView';
-import { Task, TaskCreate, TaskUpdate, Project } from './types';
+import { Task, TaskCreate, TaskUpdate, Project, ProjectCreate } from './types';
 
-type ViewType = 'dashboard' | 'projects' | 'tasks' | 'gantt' | 'kanban' | 'calendar';
+type ViewType = 'projects' | 'tasks' | 'gantt' | 'kanban' | 'calendar';
 
 function App() {
-  const [activeView, setActiveView] = useState<ViewType>('dashboard');
+  const [activeView, setActiveView] = useState<ViewType>('projects');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -39,8 +37,14 @@ function App() {
         fetch(`${API_URL}/api/tasks`),
         fetch(`${API_URL}/api/projects`)
       ]);
+      
+      if (!tasksResponse.ok || !projectsResponse.ok) {
+        throw new Error(`HTTP error! Tasks: ${tasksResponse.status}, Projects: ${projectsResponse.status}`);
+      }
+      
       const tasksData: Task[] = await tasksResponse.json();
       const projectsData: Project[] = await projectsResponse.json();
+      
       setTasks(tasksData);
       setProjects(projectsData);
       setLoading(false);
@@ -69,24 +73,36 @@ function App() {
         },
         body: JSON.stringify(updates),
       });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
       const updatedTask: Task = await response.json();
-      setTasks(tasks.map(task => task.id === taskId ? updatedTask : task));
+      
+      setTasks(prevTasks => 
+        prevTasks.map(task => task.id === taskId ? updatedTask : task)
+      );
+      
+      // Refetch both tasks and projects to ensure Projects view is updated
+      await fetchData();
     } catch (error) {
       console.error('Error updating task:', error);
+      alert('Failed to update task. Please try again.');
     }
   };
 
   const createTask = async (taskData: TaskCreate): Promise<void> => {
     try {
-      const response = await fetch(`${API_URL}/api/tasks`, {
+      await fetch(`${API_URL}/api/tasks`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(taskData),
       });
-      const newTask: Task = await response.json();
-      setTasks([...tasks, newTask]);
+      // Refetch all data to ensure Projects view is updated
+      await fetchData();
     } catch (error) {
       console.error('Error creating task:', error);
     }
@@ -97,53 +113,136 @@ function App() {
       await fetch(`${API_URL}/api/tasks/${taskId}`, {
         method: 'DELETE',
       });
-      setTasks(tasks.filter(task => task.id !== taskId));
+      // Refetch all data to ensure Projects view is updated
+      await fetchData();
     } catch (error) {
       console.error('Error deleting task:', error);
     }
   };
 
+  const createProject = async (projectData: ProjectCreate): Promise<void> => {
+    try {
+      const response = await fetch(`${API_URL}/api/projects`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(projectData),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const newProject = await response.json();
+      
+      // Refetch all data to ensure consistency
+      await fetchData();
+    } catch (error) {
+      console.error('Error creating project:', error);
+      alert('Failed to create project. Please try again.');
+    }
+  };
+
+  const deleteProject = async (projectId: number): Promise<void> => {
+    if (!confirm('Are you sure you want to delete this project? All tasks in this project will also be deleted.')) {
+      return;
+    }
+    
+    try {
+      const response = await fetch(`${API_URL}/api/projects/${projectId}`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      // Refetch all data to ensure consistency
+      await fetchData();
+    } catch (error) {
+      console.error('Error deleting project:', error);
+      alert('Failed to delete project. Please try again.');
+    }
+  };
+
+  const updateProject = async (projectId: number, projectData: ProjectCreate): Promise<void> => {
+    try {
+      const response = await fetch(`${API_URL}/api/projects/${projectId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(projectData),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      // Refetch all data to ensure consistency
+      await fetchData();
+    } catch (error) {
+      console.error('Error updating project:', error);
+      alert('Failed to update project. Please try again.');
+    }
+  };
+
   if (loading) {
-    return <div className="loading">Loading...</div>;
+    return <div className="flex justify-center items-center h-screen text-2xl text-white">Loading...</div>;
   }
 
   return (
-    <div className="App">
-      <header className="app-header">
-        <h1>📊 Project Management App</h1>
-        <nav className="nav-tabs">
+    <div className="min-h-screen flex flex-col">
+      <header className="bg-white shadow-md px-8 py-1">
+        <h1 className="text-gray-800 mb-1 text-xl font-bold">📊 Project Management App</h1>
+        <nav className="flex gap-4 flex-wrap">
           <button
-            className={activeView === 'dashboard' ? 'active' : ''}
-            onClick={() => setActiveView('dashboard')}
-          >
-            🏠 Dashboard
-          </button>
-          <button
-            className={activeView === 'projects' ? 'active' : ''}
+            className={`px-6 py-2 text-base cursor-pointer border-b-2 transition-all font-medium ${
+              activeView === 'projects' 
+                ? 'text-primary border-primary font-semibold' 
+                : 'text-gray-600 border-transparent hover:text-primary hover:border-primary'
+            }`}
             onClick={() => setActiveView('projects')}
           >
             📁 Projects
           </button>
           <button
-            className={activeView === 'tasks' ? 'active' : ''}
+            className={`px-6 py-2 text-base cursor-pointer border-b-2 transition-all font-medium ${
+              activeView === 'tasks' 
+                ? 'text-primary border-primary font-semibold' 
+                : 'text-gray-600 border-transparent hover:text-primary hover:border-primary'
+            }`}
             onClick={() => setActiveView('tasks')}
           >
             📝 Tasks
           </button>
           <button
-            className={activeView === 'gantt' ? 'active' : ''}
+            className={`px-6 py-2 text-base cursor-pointer border-b-2 transition-all font-medium ${
+              activeView === 'gantt' 
+                ? 'text-primary border-primary font-semibold' 
+                : 'text-gray-600 border-transparent hover:text-primary hover:border-primary'
+            }`}
             onClick={() => setActiveView('gantt')}
           >
             📊 Gantt
           </button>
           <button
-            className={activeView === 'kanban' ? 'active' : ''}
+            className={`px-6 py-2 text-base cursor-pointer border-b-2 transition-all font-medium ${
+              activeView === 'kanban' 
+                ? 'text-primary border-primary font-semibold' 
+                : 'text-gray-600 border-transparent hover:text-primary hover:border-primary'
+            }`}
             onClick={() => setActiveView('kanban')}
           >
             📋 Kanban
           </button>
           <button
-            className={activeView === 'calendar' ? 'active' : ''}
+            className={`px-6 py-2 text-base cursor-pointer border-b-2 transition-all font-medium ${
+              activeView === 'calendar' 
+                ? 'text-primary border-primary font-semibold' 
+                : 'text-gray-600 border-transparent hover:text-primary hover:border-primary'
+            }`}
             onClick={() => setActiveView('calendar')}
           >
             📅 Calendar
@@ -151,10 +250,7 @@ function App() {
         </nav>
       </header>
 
-      <main className="app-content">
-        {activeView === 'dashboard' && (
-          <Dashboard tasks={tasks} projects={projects} />
-        )}
+      <main className="flex-1 p-8 overflow-auto">
         {activeView === 'projects' && (
           <ProjectView projects={projects} />
         )}
@@ -165,6 +261,9 @@ function App() {
             onUpdateTask={updateTask}
             onCreateTask={createTask}
             onDeleteTask={deleteTask}
+            onCreateProject={createProject}
+            onDeleteProject={deleteProject}
+            onUpdateProject={updateProject}
           />
         )}
         {activeView === 'gantt' && (

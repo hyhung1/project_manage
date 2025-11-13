@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import './ProjectView.css';
 import { Project, Task, TaskStatus, TaskComplexity, ProjectType } from '../types';
 
 interface ProjectViewProps {
@@ -15,6 +14,7 @@ const ProjectView = ({ projects }: ProjectViewProps) => {
     };
     return colors[type];
   };
+  
   const getStatusColor = (status: TaskStatus): string => {
     const colors: Record<TaskStatus, string> = {
       in_progress: '#2196f3',
@@ -51,127 +51,126 @@ const ProjectView = ({ projects }: ProjectViewProps) => {
   };
 
   const calculateDaysBetween = (startDate: string, endDate: string): number => {
-    // Parse dd-mm-yyyy format
     const parseDate = (dateStr: string): Date => {
       const parts = dateStr.split('-');
       if (parts.length === 3) {
         const day = parseInt(parts[0], 10);
-        const month = parseInt(parts[1], 10) - 1; // months are 0-indexed
+        const month = parseInt(parts[1], 10) - 1;
         const year = parseInt(parts[2], 10);
         return new Date(year, month, day);
       }
-      return new Date(dateStr); // fallback for other formats
+      return new Date(dateStr);
     };
 
     const start = parseDate(startDate);
     const end = parseDate(endDate);
     const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include both start and end day
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
     return diffDays;
   };
 
   return (
-    <div className="project-view">
+    <div className="px-2 pb-8 max-w-[1550px]">
       {projects.length === 0 ? (
-        <div className="empty-state">
+        <div className="text-center py-16 text-gray-400 text-lg">
           <p>No projects available</p>
         </div>
       ) : (
-        <div className="projects-grid">
+        <div className="flex flex-wrap gap-8 justify-start">
           {projects.map(project => {
             const stats = calculateProjectStats(project.tasks);
             
             return (
-              <div key={project.id} className="project-card">
-                <div className="project-card-header">
-                  <div className="project-title-section">
-                    <h3 className="project-name">{project.name}</h3>
-                    <div className="project-dates-row">
-                      <p className="project-dates">
+              <div key={project.id} className="bg-white rounded-xl shadow-md p-5 w-[482px] flex-shrink-0">
+                <div className="mb-4 pb-2 border-b-2 border-gray-200 flex justify-between items-start gap-4">
+                  <div className="flex-1">
+                    <h3 className="text-gray-800 text-lg m-0 mb-2 font-semibold">{project.name}</h3>
+                    <div className="flex justify-between items-center gap-4">
+                      <p className="text-gray-600 m-0 text-[15px] font-medium flex items-center gap-2">
                         <span>{project.start_date}</span>
-                        <span className="date-arrow">→</span>
+                        <span className="mx-1">→</span>
                         <span>{project.end_date}</span>
                       </p>
-                      <p className="project-total-days">
+                      <p className="text-gray-500 m-0 text-sm font-medium">
                         (Total days: {calculateDaysBetween(project.start_date, project.end_date)} days)
                       </p>
                     </div>
                   </div>
                   <div 
-                    className="project-type-badge"
+                    className="px-3 py-2 rounded-md text-[13px] text-white font-semibold whitespace-nowrap flex-shrink-0"
                     style={{ backgroundColor: getProjectTypeColor(project.type) }}
                   >
                     {project.type}
                   </div>
                 </div>
 
-                <div className="project-progress-section">
-                  <div className="progress-header">
-                    <span className="progress-label">Overall Progress</span>
-                    <span className="progress-percentage">{stats.completionRate}%</span>
+                <div className="mb-2 p-3 bg-gray-50 rounded-md">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="font-semibold text-gray-800 text-xs">Overall Progress</span>
+                    <span className="font-bold text-primary text-sm">{stats.completionRate}%</span>
                   </div>
-                  <div className="progress-bar-container">
+                  <div className="h-1.5 bg-gray-300 rounded-full overflow-hidden mb-2">
                     <div 
-                      className="progress-bar-fill" 
+                      className="h-full rounded-full transition-all" 
                       style={{ 
                         width: `${stats.completionRate}%`,
                         backgroundColor: stats.completionRate === 100 ? '#4caf50' : '#667eea'
                       }}
                     ></div>
                   </div>
-                  <div className="progress-details">
-                    <span className="detail-item">
-                      <span className="detail-dot" style={{ backgroundColor: '#4caf50' }}></span>
+                  <div className="flex gap-3 text-[11px] text-gray-600">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-green-500"></span>
                       {stats.completed} Completed
                     </span>
-                    <span className="detail-item">
-                      <span className="detail-dot" style={{ backgroundColor: '#2196f3' }}></span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-blue-500"></span>
                       {stats.inProgress} In Progress
                     </span>
                   </div>
                 </div>
 
-                <div className="project-tasks-section">
-                  <h4 className="tasks-header">Tasks ({project.tasks.length})</h4>
-                  <div className="tasks-list">
+                <div className="mt-1">
+                  <h4 className="text-base text-gray-800 m-0 mb-4 font-semibold">Tasks ({project.tasks.length})</h4>
+                  <div className="grid grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100">
                     {project.tasks.map(task => (
-                      <div key={task.id} className="task-item">
-                        <div className="task-status-indicator" style={{ backgroundColor: getStatusColor(task.status) }}></div>
-                        <div className="task-content">
-                          <div className="task-header-row">
-                            <span className="task-title">{task.title}</span>
+                      <div key={task.id} className="flex gap-2.5 p-2.5 bg-white border border-gray-300 rounded-lg">
+                        <div className="w-1 rounded flex-shrink-0" style={{ backgroundColor: getStatusColor(task.status) }}></div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex justify-between items-center mb-1.5 gap-2">
+                            <span className="font-semibold text-gray-800 text-[15px] flex-1">{task.title}</span>
                             <span 
-                              className="task-complexity-badge" 
+                              className="px-2 py-0.5 rounded-xl text-[11px] text-white font-semibold uppercase whitespace-nowrap" 
                               style={{ backgroundColor: getComplexityColor(task.complexity) }}
                             >
                               {task.complexity}
                             </span>
                           </div>
-                          <div className="task-meta-row">
-                            <span className="task-assignee">👤 {task.assignee}</span>
+                          <div className="flex gap-4 mb-1 text-[13px] text-gray-600 flex-wrap">
+                            <span className="flex items-center gap-1.5">👤 {task.assignee}</span>
                           </div>
-                          <div className="task-status-progress">
+                          <div className="flex gap-2 mb-1 text-[13px] items-center">
                             <span 
-                              className="task-status-badge" 
+                              className="px-2 py-0.5 rounded-xl text-xs text-white font-semibold" 
                               style={{ backgroundColor: getStatusColor(task.status) }}
                             >
                               {getStatusLabel(task.status)}
                             </span>
-                            <span className="task-progress">{task.progress}%</span>
-                            <strong className="task-duration">({calculateDaysBetween(task.start_date, task.end_date)} days)</strong>
+                            <span className="font-semibold text-primary">{task.progress}%</span>
+                            <strong className="text-gray-800">({calculateDaysBetween(task.start_date, task.end_date)} days)</strong>
                           </div>
-                          <div className="task-dates">
-                            <div className="task-date-row">
-                              <span className="task-date-label">Start:</span>
-                              <span className="task-date-value">{task.start_date}</span>
+                          <div className="text-[13px] text-gray-500 mb-0 flex flex-col gap-0.5">
+                            <div className="flex gap-2">
+                              <span className="font-semibold text-gray-700 min-w-[35px]">Start:</span>
+                              <span className="text-gray-600">{task.start_date}</span>
                             </div>
-                            <div className="task-date-row">
-                              <span className="task-date-label">End:</span>
-                              <span className="task-date-value">{task.end_date}</span>
+                            <div className="flex gap-2">
+                              <span className="font-semibold text-gray-700 min-w-[35px]">End:</span>
+                              <span className="text-gray-600">{task.end_date}</span>
                             </div>
                           </div>
                           {task.description && (
-                            <p className="task-description">{task.description}</p>
+                            <p className="text-[13px] text-gray-600 mt-1.5 mb-0 leading-tight">{task.description}</p>
                           )}
                         </div>
                       </div>
@@ -188,4 +187,3 @@ const ProjectView = ({ projects }: ProjectViewProps) => {
 };
 
 export default ProjectView;
-

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import './KanbanBoard.css';
 import { Task, TaskStatus, TaskComplexity, TaskUpdate } from '../types';
 
 interface KanbanBoardProps {
@@ -52,7 +51,6 @@ const KanbanBoard = ({ tasks, onUpdateTask }: KanbanBoardProps) => {
     return tasks.filter(task => task.status === status);
   };
 
-  // Split tasks into multiple columns (2 columns per status)
   const splitTasksIntoColumns = (statusTasks: Task[], numColumns: number): Task[][] => {
     const columns: Task[][] = Array.from({ length: numColumns }, () => []);
     statusTasks.forEach((task, index) => {
@@ -71,55 +69,39 @@ const KanbanBoard = ({ tasks, onUpdateTask }: KanbanBoardProps) => {
   };
 
   return (
-    <div className="kanban-board">
-      <div className="kanban-header">
-        <h2>Kanban Board</h2>
-        <div className="kanban-stats">
-          <div className="stat-item">
-            <span className="stat-label">Total Tasks:</span>
-            <span className="stat-value">{tasks.length}</span>
-          </div>
-          <div className="stat-item">
-            <span className="stat-label">Avg Progress:</span>
-            <span className="stat-value">
-              {tasks.length > 0 ? Math.round(tasks.reduce((sum, t) => sum + t.progress, 0) / tasks.length) : 0}%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="kanban-columns">
+    <div className="bg-white rounded-xl p-8 shadow-lg">
+      <div className="grid grid-cols-2 gap-6 mb-8 max-w-full">
         {columns.map(column => {
           const columnTasks = getTasksByStatus(column.id);
           const splitColumns = splitTasksIntoColumns(columnTasks, 3);
           
           return (
-            <div key={column.id} className="kanban-column-group">
-              <div className="group-header" style={{ borderTopColor: column.color }}>
-                <h3>{column.title}</h3>
-                <span className="task-count">{columnTasks.length}</span>
+            <div key={column.id} className="flex flex-col">
+              <div className="px-5 py-3.5 bg-white border-t-4 rounded-t-lg flex justify-center items-center gap-3 shadow-md" style={{ borderTopColor: column.color }}>
+                <h3 className="text-gray-800 text-base uppercase tracking-wider m-0 font-bold">{column.title}</h3>
+                <span className="bg-gradient-primary text-white px-2.5 py-0.5 rounded-lg text-xs font-semibold">{columnTasks.length}</span>
               </div>
               
-              <div className="group-columns">
+              <div className="grid grid-cols-3 gap-3">
                 {splitColumns.map((subColumnTasks, subIndex) => (
                   <div
                     key={`${column.id}-${subIndex}`}
-                    className="kanban-column"
+                    className="bg-gray-50 rounded-lg overflow-hidden flex flex-col min-h-[600px] min-w-[180px]"
                     onDragOver={handleDragOver}
                     onDrop={(e) => handleDrop(e, column.id)}
                   >
-                    <div className="column-content">
+                    <div className="flex-1 p-2 overflow-y-auto flex flex-col gap-2">
                       {subColumnTasks.map(task => (
                   <div
                     key={task.id}
-                    className="kanban-card"
+                    className="bg-white rounded-md p-2.5 shadow-sm cursor-move transition-all hover:-translate-y-px hover:shadow-md border-l-2 border-transparent active:opacity-80 active:cursor-grabbing"
                     draggable
                     onDragStart={(e) => handleDragStart(e, task)}
                   >
-                    <div className="card-title-row">
-                      <h4 className="card-title">{task.title}</h4>
+                    <div className="flex justify-between items-center gap-2 mb-1">
+                      <h4 className="text-gray-800 text-base m-0 leading-tight font-semibold flex-1">{task.title}</h4>
                       <span
-                        className="card-complexity"
+                        className="px-1.5 py-0.5 rounded text-xs flex-shrink-0"
                         style={{ backgroundColor: getComplexityColor(task.complexity) }}
                         title={`Complexity: ${task.complexity}`}
                       >
@@ -127,51 +109,51 @@ const KanbanBoard = ({ tasks, onUpdateTask }: KanbanBoardProps) => {
                       </span>
                     </div>
                     {task.project_name && (
-                      <div className="card-project">📁 {task.project_name}</div>
+                      <div className="text-primary text-[11px] mt-2 mb-1 font-medium flex items-center gap-1">📁 {task.project_name}</div>
                     )}
                     {task.description && (
-                      <p className="card-description">{task.description}</p>
+                      <p className="text-gray-600 text-xs leading-tight mb-2 overflow-hidden line-clamp-1">{task.description}</p>
                     )}
 
-                    <div className="card-details">
-                      <div className="card-assignee">
-                        <span className="assignee-avatar">
+                    <div className="flex flex-col gap-2 pt-2 border-t border-gray-200">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-[22px] h-[22px] rounded-full bg-gradient-primary text-white flex items-center justify-center text-[10px] font-semibold">
                           {task.assignee.split(' ').map(n => n[0]).join('')}
                         </span>
-                        <span className="assignee-name">{task.assignee}</span>
+                        <span className="text-[13px] text-gray-600 font-medium">{task.assignee}</span>
                       </div>
                       
-                      <div className="card-dates">
-                        <div className="date-item">
-                          <span className="date-label">Start date:</span>
-                          <span className="date-value">{task.start_date}</span>
+                      <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-1.5 text-xs text-gray-600">
+                          <span className="text-[11px] font-bold text-gray-500 min-w-[110px]">Start date:</span>
+                          <span className="text-xs text-gray-600">{task.start_date}</span>
                         </div>
-                        <div className="date-item">
-                          <span className="date-label">Estimate End Date:</span>
-                          <span className="date-value">{task.end_date}</span>
+                        <div className="flex items-center gap-1.5 text-xs text-gray-600">
+                          <span className="text-[11px] font-bold text-gray-500 min-w-[110px]">Estimate End Date:</span>
+                          <span className="text-xs text-gray-600">{task.end_date}</span>
                         </div>
                       </div>
 
-                      <div className="card-progress">
-                        <div className="progress-bar-container">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 bg-gray-300 rounded-full overflow-hidden">
                           <div
-                            className="progress-bar-fill"
+                            className="h-full transition-all rounded"
                             style={{
                               width: `${task.progress}%`,
                               backgroundColor: column.color
                             }}
                           ></div>
                         </div>
-                        <div className="progress-label">{task.progress}%</div>
+                        <div className="text-[11px] text-gray-600 font-semibold min-w-[28px] text-right">{task.progress}%</div>
                       </div>
                     </div>
                   </div>
                 ))}
 
                       {subColumnTasks.length === 0 && (
-                        <div className="empty-column">
-                          <p>No tasks</p>
-                          <p className="empty-hint">Drag here</p>
+                        <div className="flex-1 flex flex-col justify-center items-center p-6 text-gray-400 text-center border-2 border-dashed border-gray-300 rounded-lg min-h-[150px]">
+                          <p className="m-0 text-[13px]">No tasks</p>
+                          <p className="m-0 text-xs mt-1.5 opacity-70">Drag here</p>
                         </div>
                       )}
                     </div>
@@ -183,8 +165,8 @@ const KanbanBoard = ({ tasks, onUpdateTask }: KanbanBoardProps) => {
         })}
       </div>
 
-      <div className="kanban-footer">
-        <div className="footer-note">
+      <div className="bg-gradient-primary p-4 rounded-lg text-center text-white">
+        <div className="text-sm opacity-95">
           💡 Tip: Drag and drop cards between columns to update their status
         </div>
       </div>
@@ -193,4 +175,3 @@ const KanbanBoard = ({ tasks, onUpdateTask }: KanbanBoardProps) => {
 };
 
 export default KanbanBoard;
-
