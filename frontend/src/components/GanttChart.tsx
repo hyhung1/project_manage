@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
-import { Task, TaskComplexity } from '../types';
+import { useMemo, useState, useEffect, useRef } from 'react';
+import { Task, TaskComplexity, Project } from '../types';
 
 interface GanttChartProps {
   tasks: Task[];
+  projects?: Project[];
 }
 
 interface DateRange {
@@ -17,7 +18,91 @@ interface TaskWithDates extends Task {
   parsedEndDate: Date;
 }
 
-const GanttChart = ({ tasks }: GanttChartProps) => {
+interface GanttRow {
+  id: string;
+  type: 'project' | 'task';
+  projectId?: number;
+  projectName?: string;
+  task?: TaskWithDates;
+  isExpanded?: boolean;
+}
+
+const GanttChart = ({ tasks, projects }: GanttChartProps) => {
+  // Load expanded projects from localStorage
+  const [expandedProjects, setExpandedProjects] = useState<Set<number>>(() => {
+    try {
+      const saved = localStorage.getItem('ganttExpandedProjects');
+      if (saved) {
+        return new Set(JSON.parse(saved));
+      }
+    } catch (error) {
+      console.error('Error loading expanded projects:', error);
+    }
+    // Default: all projects expanded
+    return new Set(projects?.map(p => p.id) || []);
+  });
+
+  // Save expanded projects to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem('ganttExpandedProjects', JSON.stringify(Array.from(expandedProjects)));
+    } catch (error) {
+      console.error('Error saving expanded projects:', error);
+    }
+  }, [expandedProjects]);
+
+  // Ref for the scrollable container
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Save and restore scroll position
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    // Restore scroll position from localStorage
+    const savedScrollPosition = localStorage.getItem('ganttScrollPosition');
+    if (savedScrollPosition) {
+      try {
+        const scrollLeft = parseInt(savedScrollPosition, 10);
+        // Use setTimeout to ensure the DOM is fully rendered
+        setTimeout(() => {
+          if (container) {
+            container.scrollLeft = scrollLeft;
+          }
+        }, 100);
+      } catch (error) {
+        console.error('Error restoring scroll position:', error);
+      }
+    }
+
+    // Save scroll position on scroll
+    const handleScroll = () => {
+      try {
+        localStorage.setItem('ganttScrollPosition', container.scrollLeft.toString());
+      } catch (error) {
+        console.error('Error saving scroll position:', error);
+      }
+    };
+
+    container.addEventListener('scroll', handleScroll);
+
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+  const toggleProject = (projectId: number) => {
+    setExpandedProjects(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(projectId)) {
+        newSet.delete(projectId);
+      } else {
+        newSet.add(projectId);
+      }
+      return newSet;
+    });
+  };
+
   const parseDate = (dateStr: string): Date => {
     const parts = dateStr.split('-');
     if (parts.length === 3) {
@@ -95,6 +180,51 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
     }));
   }, [tasks]);
 
+  // Build gantt rows with project folders and tasks
+  const ganttRows = useMemo((): GanttRow[] => {
+    if (!projects || projects.length === 0) {
+      // Fallback to flat task list if no projects provided
+      return tasksWithDates.map((task, index) => ({
+        id: `task-${task.id}-${index}`,
+        type: 'task' as const,
+        task
+      }));
+    }
+
+    const rows: GanttRow[] = [];
+    
+    // Filter to only show projects with "On-going" status
+    const ongoingProjects = projects.filter(project => project.status === 'On-going');
+    
+    ongoingProjects.forEach(project => {
+      // Add project row
+      rows.push({
+        id: `project-${project.id}`,
+        type: 'project',
+        projectId: project.id,
+        projectName: project.name,
+        isExpanded: expandedProjects.has(project.id)
+      });
+
+      // Add task rows if project is expanded
+      if (expandedProjects.has(project.id)) {
+        const projectTasks = tasksWithDates.filter(
+          task => task.project_name === project.name
+        );
+        projectTasks.forEach(task => {
+          rows.push({
+            id: `task-${project.id}-${task.id}`,
+            type: 'task',
+            projectId: project.id,
+            task
+          });
+        });
+      }
+    });
+
+    return rows;
+  }, [projects, tasksWithDates, expandedProjects, tasks]);
+
   const { minDate, maxDate, dateRange, daysList }: DateRange = useMemo(() => {
     if (tasksWithDates.length === 0) {
       return { minDate: new Date(), maxDate: new Date(), dateRange: 0, daysList: [] };
@@ -112,11 +242,11 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
     const minDateRaw = new Date(minTime);
     const maxDateRaw = new Date(maxTime);
     
-    // Add padding: 5 days before the earliest task and 5 days after the latest task
+    // Add padding: 3 days before the earliest task and 5 days after the latest task
     const min = new Date(Date.UTC(
       minDateRaw.getUTCFullYear(),
       minDateRaw.getUTCMonth(),
-      minDateRaw.getUTCDate() - 5
+      minDateRaw.getUTCDate() - 3
     ));
     
     const max = new Date(Date.UTC(
@@ -139,40 +269,81 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
 
   const taskBarPositions = useMemo(() => {
     if (!minDate || dateRange === 0) {
-      return tasksWithDates.map(() => ({ left: '0px', width: '0px' }));
+      return ganttRows.map(() => ({ left: '0px', width: '0px', top: 0 }));
     }
     
-    const dayWidth = 50; // Each day column is 50px wide
+    const dayWidth = 60; // Each day column is 60px wide
+    const projectRowHeight = 50;
+    const taskRowHeight = 45;
     
-    return tasksWithDates.map(task => {
+    let currentTop = 0;
+    
+    return ganttRows.map(row => {
+      const rowTop = currentTop;
+      
+      if (row.type === 'project') {
+        currentTop += projectRowHeight;
+        return { left: '0px', width: '0px', top: rowTop };
+      }
+      
+      currentTop += taskRowHeight;
+      
+      const task = row.task!;
       const startOffset = Math.floor((task.parsedStartDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
       const duration = Math.ceil((task.parsedEndDate.getTime() - task.parsedStartDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
       
       const leftPx = Math.max(0, startOffset * dayWidth);
       const widthPx = Math.max(dayWidth * 0.5, duration * dayWidth);
       
-      return { left: `${leftPx}px`, width: `${widthPx}px` };
+      return { left: `${leftPx}px`, width: `${widthPx}px`, top: rowTop };
     });
-  }, [tasksWithDates, minDate, dateRange]);
+  }, [ganttRows, minDate, dateRange]);
 
-  // Calculate project marker positions
+  // Calculate project marker positions with individual heights
   const projectMarkerPositions = useMemo(() => {
-    if (!minDate || dateRange === 0) return [];
+    if (!minDate || dateRange === 0 || !projects || projects.length === 0) return [];
     
-    const dayWidth = 50;
+    const dayWidth = 60;
+    const projectRowHeight = 50;
+    const taskRowHeight = 45;
     
-    return projectTimelines.map(project => {
-      const startOffset = Math.floor((project.startDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
-      const endOffset = Math.floor((project.endDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
+    let currentTop = 0;
+    
+    return projects.map((project, idx) => {
+      const startDate = parseDate(project.start_date);
+      const endDate = parseDate(project.end_date);
+      const startOffset = Math.floor((startDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
+      const endOffset = Math.floor((endDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
+      
+      // Calculate how many tasks belong to this project from ganttRows
+      const projectRows = ganttRows.filter(row => 
+        row.type === 'task' && row.projectId === project.id
+      );
+      const taskCount = projectRows.length;
+      
+      // Calculate the height for this project section (project row + task rows if expanded)
+      const sectionHeight = projectRowHeight + (taskCount * taskRowHeight);
+      const sectionTop = currentTop;
+      
+      // Move cursor for next project
+      currentTop += sectionHeight;
       
       return {
-        ...project,
+        id: project.id,
+        name: project.name,
+        startDate,
+        endDate,
+        startDateStr: project.start_date,
+        endDateStr: project.end_date,
+        color: projectColors[idx % projectColors.length],
         startPx: startOffset * dayWidth,
         endPx: (endOffset + 1) * dayWidth,
-        widthPx: ((endOffset - startOffset + 1) * dayWidth)
+        widthPx: ((endOffset - startOffset + 1) * dayWidth),
+        topPx: sectionTop,
+        heightPx: sectionHeight
       };
     });
-  }, [projectTimelines, minDate, dateRange]);
+  }, [projects, minDate, dateRange, projectColors, ganttRows]);
 
   const formattedDays = useMemo(() => {
     // Don't filter days - show all of them for accurate positioning
@@ -182,6 +353,16 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
       isWeekend: date.getUTCDay() === 0 || date.getUTCDay() === 6
     }));
   }, [daysList]);
+
+  // Calculate total height for gantt chart area
+  const totalGanttHeight = useMemo(() => {
+    const projectRowHeight = 50;
+    const taskRowHeight = 45;
+    
+    return ganttRows.reduce((total, row) => {
+      return total + (row.type === 'project' ? projectRowHeight : taskRowHeight);
+    }, 0);
+  }, [ganttRows]);
 
   const getComplexityColor = (complexity: TaskComplexity): string => {
     const colors: Record<TaskComplexity, string> = {
@@ -194,71 +375,101 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
 
   return (
     <div className="bg-white rounded-xl p-8 shadow-lg">
-      <div className="flex justify-end items-center mb-8">
-        <div className="flex items-center gap-4 text-sm text-gray-600">
-          <span className="font-medium">Complexity:</span>
-          <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded bg-[#ff5722]"></span>
-            <span>High</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded bg-[#ff9800]"></span>
-            <span>Medium</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded bg-[#4caf50]"></span>
-            <span>Low</span>
-          </div>
-        </div>
-      </div>
-
       <div className="flex border border-gray-300 rounded-lg overflow-hidden mb-8">
-        <div className="w-[180px] flex-shrink-0 border-r border-gray-300 bg-gray-50">
-          <div className="p-2 bg-gradient-primary text-white font-semibold uppercase tracking-wider h-20 flex items-center text-xs">
-            Tasks
+        <div className="w-[260px] flex-shrink-0 border-r border-gray-300 bg-gray-50">
+          <div className="p-2 bg-gradient-primary text-white font-semibold uppercase tracking-wider h-16 flex items-center text-xs">
+            Projects & Tasks
           </div>
-          {tasks.map(task => (
-            <div key={task.id} className="p-2 h-[70px] border-b border-gray-300 flex items-center gap-1">
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-gray-800 text-[11px] overflow-hidden text-ellipsis leading-tight" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                  {task.project_name && <span className="text-primary font-bold">{task.project_name} - </span>}
-                  {task.title}
+          {ganttRows.map(row => {
+            if (row.type === 'project') {
+              return (
+                <div 
+                  key={row.id} 
+                  className="px-3 py-2 h-[50px] border-b border-gray-300 flex items-center gap-2 bg-gradient-to-r from-primary/5 to-transparent cursor-pointer hover:from-primary/10 transition-all"
+                  onClick={() => toggleProject(row.projectId!)}
+                >
+                  <button className="flex-shrink-0 w-5 h-5 flex items-center justify-center text-primary font-bold text-base hover:scale-110 transition-transform self-start mt-0.5">
+                    {row.isExpanded ? '▼' : '▶'}
+                  </button>
+                  <div className="flex-1 min-w-0 flex items-center gap-2">
+                    <span className="text-lg flex-shrink-0 self-start">📁</span>
+                    <div className="font-bold text-gray-800 text-[13px] leading-tight overflow-hidden" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                      {row.projectName}
+                      {(() => {
+                        const project = projects?.find(p => p.id === row.projectId);
+                        return project ? ` - ${project.revision}` : '';
+                      })()}
+                    </div>
+                  </div>
                 </div>
-                <div className="text-[9px] text-gray-600 mt-0.5 truncate">{task.assignee}</div>
-              </div>
-            </div>
-          ))}
+              );
+            } else {
+              const task = row.task!;
+              return (
+                <div key={row.id} className="h-[45px] border-b border-gray-200 flex items-center hover:bg-blue-50/30 transition-colors group relative">
+                  {/* Vertical connection line to parent project */}
+                  <div className="absolute left-[24px] top-0 bottom-0 w-px bg-gray-300"></div>
+                  
+                  <div className="flex items-center gap-2 flex-1 min-w-0 px-3 py-2 pl-8 relative z-10">
+                    {/* Indentation line */}
+                    <div className="flex items-center gap-2 flex-1 min-w-0 relative">
+                      <div className="absolute left-[-16px] top-1/2 w-3 h-px bg-gray-300"></div>
+                      <div className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-primary/60 group-hover:bg-primary group-hover:scale-125 transition-all"></div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium text-gray-700 text-[12px] leading-tight truncate group-hover:text-primary transition-colors">
+                          {task.title}
+                        </div>
+                        <div className="text-[10px] text-gray-500 mt-0.5 truncate flex items-center gap-1">
+                          <span>👤</span>
+                          <span>{task.assignee}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+          })}
         </div>
 
-        <div className="flex-1 overflow-x-auto relative">
-          <div className="flex bg-gradient-primary text-white h-20 sticky top-0 z-10">
-            {formattedDays.map((day, index) => (
-              <div
-                key={index}
-                className={`flex-shrink-0 px-2 py-2 border-r border-white/20 text-center flex flex-col justify-center w-[50px] ${day.isWeekend ? 'bg-black/10' : ''}`}
-              >
-                <div className="text-xs uppercase tracking-wider mb-1 opacity-90">{day.weekday}</div>
-                <div className="text-sm font-semibold">{day.formatted}</div>
-              </div>
-            ))}
+        <div ref={scrollContainerRef} className="flex-1 overflow-x-auto relative">
+          <div className="bg-gradient-primary text-white h-16 sticky top-0 z-10 overflow-hidden" style={{ width: `${formattedDays.length * 60}px` }}>
+            <div className="flex h-full">
+              {formattedDays.map((day, index) => (
+                <div
+                  key={index}
+                  className="flex-shrink-0 border-r border-white/20 text-center flex flex-col justify-center w-[60px] h-full relative"
+                >
+                  {day.isWeekend && (
+                    <div className="absolute inset-0 bg-red-500/15"></div>
+                  )}
+                  <div className="relative z-10 px-2 py-2">
+                    <div className={`text-[10px] uppercase tracking-wider mb-1 font-bold ${day.isWeekend ? 'text-red-200' : 'text-blue-200'}`}>{day.weekday}</div>
+                    <div className={`text-sm font-bold ${day.isWeekend ? 'text-red-100' : 'text-white'}`}>{day.formatted}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="flex relative" style={{ height: `${tasks.length * 70}px` }}>
+          <div className="flex relative" style={{ height: `${totalGanttHeight}px` }}>
             {formattedDays.map((day, index) => (
               <div
                 key={index}
-                className={`flex-shrink-0 border-r border-gray-300 w-[50px] h-full ${day.isWeekend ? 'bg-gray-100' : ''}`}
+                className={`flex-shrink-0 border-r border-gray-200 w-[60px] h-full ${day.isWeekend ? 'bg-gray-100' : ''}`}
               ></div>
             ))}
           </div>
 
           {/* Project Background Zones */}
-          <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-[1]">
+          <div className="absolute top-[64px] left-0 w-full pointer-events-none z-[1]">
             {projectMarkerPositions.map((project, idx) => (
               <div 
                 key={idx}
-                className="absolute top-0 bottom-0 border-l-4 border-r-4"
+                className="absolute border-l-4 border-r-4"
                 style={{ 
+                  top: `${project.topPx}px`,
+                  height: `${project.heightPx}px`,
                   left: `${project.startPx}px`,
                   width: `${project.widthPx}px`,
                   backgroundColor: project.color.bg,
@@ -268,7 +479,7 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
               >
                 {/* Project label at the top */}
                 <div 
-                  className="absolute top-2 left-1/2 transform -translate-x-1/2 text-xs font-bold px-3 py-1 rounded shadow-lg whitespace-nowrap"
+                  className="absolute top-1 left-1/2 transform -translate-x-1/2 text-[10px] font-bold px-2 py-0.5 rounded shadow-lg whitespace-nowrap"
                   style={{ 
                     backgroundColor: project.color.border,
                     color: 'white'
@@ -281,19 +492,21 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
           </div>
 
           {/* Project Start/End Markers */}
-          <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-[3]">
+          <div className="absolute top-[64px] left-0 w-full pointer-events-none z-[3]">
             {projectMarkerPositions.map((project, idx) => (
               <div key={idx}>
                 {/* Start marker */}
                 <div 
-                  className="absolute top-0 bottom-0 w-[4px] shadow-lg"
+                  className="absolute w-[3px] shadow-lg"
                   style={{ 
+                    top: `${project.topPx}px`,
+                    height: `${project.heightPx}px`,
                     left: `${project.startPx}px`,
                     backgroundColor: project.color.border
                   }}
                 >
                   <div 
-                    className="absolute top-12 left-0 transform -translate-x-1/2 px-2 py-1 rounded text-[10px] font-bold whitespace-nowrap shadow-lg text-white"
+                    className="absolute top-8 left-0 transform -translate-x-1/2 px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow-lg text-white leading-tight"
                     style={{ backgroundColor: project.color.border }}
                   >
                     📅 START<br/>{project.startDateStr}
@@ -302,14 +515,16 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
                 
                 {/* End marker */}
                 <div 
-                  className="absolute top-0 bottom-0 w-[4px] shadow-lg"
+                  className="absolute w-[3px] shadow-lg"
                   style={{ 
+                    top: `${project.topPx}px`,
+                    height: `${project.heightPx}px`,
                     left: `${project.endPx}px`,
                     backgroundColor: project.color.border
                   }}
                 >
                   <div 
-                    className="absolute top-12 left-0 transform -translate-x-1/2 px-2 py-1 rounded text-[10px] font-bold whitespace-nowrap shadow-lg text-white"
+                    className="absolute top-8 left-0 transform -translate-x-1/2 px-1.5 py-0.5 rounded text-[9px] font-bold whitespace-nowrap shadow-lg text-white leading-tight"
                     style={{ backgroundColor: project.color.border }}
                   >
                     🏁 END<br/>{project.endDateStr}
@@ -319,13 +534,19 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
             ))}
           </div>
 
-          <div className="absolute top-[80px] left-0 w-full pointer-events-none z-[5]">
-            {tasksWithDates.map((task, index) => {
+          <div className="absolute top-[64px] left-0 w-full pointer-events-none z-[5]">
+            {ganttRows.map((row, index) => {
+              if (row.type === 'project') {
+                // No bar for project rows, just skip them
+                return null;
+              }
+              
+              const task = row.task!;
               const position = taskBarPositions[index];
               return (
-                <div key={task.id} className="absolute h-[70px] w-full flex items-center py-2 pointer-events-auto" style={{ top: `${index * 70}px` }}>
+                <div key={row.id} className="absolute h-[45px] w-full flex items-center py-1.5 pointer-events-auto" style={{ top: `${position.top}px` }}>
                   <div
-                    className="relative h-10 min-w-[20px] rounded-md shadow-md cursor-pointer overflow-hidden"
+                    className="relative h-7 min-w-[20px] rounded shadow-md cursor-pointer overflow-hidden hover:shadow-lg transition-shadow"
                     style={{
                       left: position.left,
                       width: position.width,
@@ -333,11 +554,10 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
                     }}
                     title={`${task.project_name ? task.project_name + ' - ' : ''}${task.title} (${task.start_date} - ${task.end_date})`}
                   >
-                    <div className="relative z-[2] px-3 flex justify-between items-center h-full text-white">
-                      <span className="font-semibold text-sm whitespace-nowrap overflow-hidden text-ellipsis flex-1 drop-shadow">{task.title}</span>
-                      <span className="text-xs font-semibold ml-2 drop-shadow">{task.progress}%</span>
+                    <div className="px-2 flex justify-between items-center h-full text-white">
+                      <span className="font-semibold text-[11px] whitespace-nowrap overflow-hidden text-ellipsis flex-1 drop-shadow">{task.title}</span>
+                      <span className="text-[10px] font-semibold ml-2 drop-shadow">{task.progress}%</span>
                     </div>
-                    <div className="absolute top-0 left-0 h-full bg-white/30 z-[1] transition-all" style={{ width: `${task.progress}%` }}></div>
                   </div>
                 </div>
               );
@@ -347,27 +567,6 @@ const GanttChart = ({ tasks }: GanttChartProps) => {
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4 mt-8">
-        <div className="bg-gradient-primary px-6 py-6 rounded-lg text-white">
-          <h4 className="text-base mb-4 font-semibold">📊 Overall Timeline</h4>
-          <p className="mb-2 text-sm opacity-95">Start: {minDate.toLocaleDateString('en-US', { timeZone: 'UTC' })}</p>
-          <p className="mb-2 text-sm opacity-95">End: {maxDate.toLocaleDateString('en-US', { timeZone: 'UTC' })}</p>
-          <p className="mb-2 text-sm opacity-95">Duration: {dateRange} days</p>
-        </div>
-        
-        {projectMarkerPositions.map((project, idx) => (
-          <div key={idx} className="bg-white px-6 py-6 rounded-lg shadow-lg border-l-8" style={{ borderLeftColor: project.color.border }}>
-            <h4 className="text-base mb-4 font-bold" style={{ color: project.color.border }}>📁 {project.name}</h4>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-bold" style={{ color: project.color.border }}>📅 START:</span>
-              <span className="text-sm text-gray-700 font-semibold">{project.startDateStr}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold" style={{ color: project.color.border }}>🏁 END:</span>
-              <span className="text-sm text-gray-700 font-semibold">{project.endDateStr}</span>
-            </div>
-          </div>
-        ))}
-        
         <div className="bg-gradient-primary px-6 py-6 rounded-lg text-white">
           <h4 className="text-base mb-4 font-semibold">📈 Progress Overview</h4>
           <p className="mb-2 text-sm opacity-95">

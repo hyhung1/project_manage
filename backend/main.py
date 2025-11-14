@@ -34,6 +34,10 @@ class ProjectType(str, Enum):
     EPC_BIDDING = "EPC Bidding"
     AWARDED = "Awarded"
 
+class ProjectStatus(str, Enum):
+    ON_GOING = "On-going"
+    DONE = "Done"
+
 # Pydantic Models
 class Task(BaseModel):
     id: int
@@ -48,6 +52,7 @@ class Task(BaseModel):
     dependencies: List[int] = []
     project_id: Optional[int] = None
     project_name: Optional[str] = None
+    revision: str = "Rev0"
 
 class TaskCreate(BaseModel):
     title: str
@@ -61,6 +66,7 @@ class TaskCreate(BaseModel):
     dependencies: List[int] = []
     project_id: Optional[int] = None
     project_name: Optional[str] = None
+    revision: str = "Rev0"
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
@@ -78,6 +84,8 @@ class Project(BaseModel):
     name: str
     description: str
     type: ProjectType
+    status: ProjectStatus
+    revision: str
     start_date: str
     end_date: str
     tasks: List[Task] = []
@@ -86,6 +94,8 @@ class ProjectCreate(BaseModel):
     name: str
     description: str
     type: ProjectType
+    status: ProjectStatus = ProjectStatus.ON_GOING
+    revision: str = "Rev0"
     start_date: str
     end_date: str
 
@@ -180,6 +190,34 @@ def save_data_to_json():
 tasks_db = load_sample_data()
 projects_db = load_projects_data()
 
+# Auto-fix tasks: Sync status and progress
+def auto_fix_task_status():
+    """Automatically sync status and progress for all tasks"""
+    changed = False
+    for task in tasks_db:
+        progress = task.get("progress", 0)
+        status = task.get("status", "in_progress")
+        
+        # If progress is 100% but status is not "done"
+        if progress >= 100 and status != "done":
+            task["status"] = "done"
+            task["progress"] = 100
+            changed = True
+            print(f"Auto-fixed task '{task.get('title', 'Unknown')}' (ID: {task['id']}) - set status to 'done'")
+        
+        # If progress is less than 100% but status is "done"
+        elif progress < 100 and status == "done":
+            task["status"] = "in_progress"
+            changed = True
+            print(f"Auto-fixed task '{task.get('title', 'Unknown')}' (ID: {task['id']}) - set status to 'in_progress'")
+    
+    if changed:
+        save_data_to_json()
+        print("Auto-fix completed and saved to file")
+
+# Run auto-fix on startup
+auto_fix_task_status()
+
 # Team members database
 team_members = [
     {
@@ -237,6 +275,14 @@ def create_task(task: TaskCreate):
         "id": new_id,
         **task.model_dump()
     }
+    
+    # Auto-adjust status based on progress
+    if new_task["progress"] >= 100:
+        new_task["status"] = "done"
+        new_task["progress"] = 100
+    elif new_task["progress"] < 100 and new_task["status"] == "done":
+        new_task["status"] = "in_progress"
+    
     tasks_db.append(new_task)
     save_data_to_json()  # Persist to file
     return new_task
@@ -251,6 +297,18 @@ def update_task(task_id: int, task_update: TaskUpdate):
     update_data = task_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         task[key] = value
+    
+    # Auto-adjust status based on progress
+    if task.get("progress", 0) >= 100:
+        task["status"] = "done"
+        task["progress"] = 100
+    elif task.get("progress", 0) < 100 and task.get("status") == "done":
+        # If progress is reduced below 100, change status back to in_progress
+        task["status"] = "in_progress"
+    
+    # If status is manually changed to "done", ensure progress is 100%
+    if task.get("status") == "done":
+        task["progress"] = 100
     
     save_data_to_json()  # Persist to file
     return task

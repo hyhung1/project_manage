@@ -5,8 +5,10 @@
       "name": "Idemitsu - Telecomunication maintenance",
       "description": "",
       "type": "Awarded",
+      "status": "On-going",
+      "revision": "Rev1",
       "start_date": "01-11-2025",
-      "end_date": "26-11-2025",
+      "end_date": "24-11-2025",
       "tasks": [
         {
           "id": 1,
@@ -15,10 +17,11 @@
           "status": "done",
           "complexity": "high",
           "assignee": "John Doe",
-          "start_date": "03-11-2025",
+          "start_date": "01-11-2025",
           "end_date": "18-11-2025",
           "progress": 100,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 2,
@@ -27,10 +30,11 @@
           "status": "in_progress",
           "complexity": "high",
           "assignee": "John Doe",
-          "start_date": "06-11-2025",
+          "start_date": "01-11-2025",
           "end_date": "20-11-2025",
           "progress": 70,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 3,
@@ -39,10 +43,11 @@
           "status": "in_progress",
           "complexity": "medium",
           "assignee": "John Doe",
-          "start_date": "03-11-2025",
+          "start_date": "01-11-2025",
           "end_date": "15-11-2025",
           "progress": 40,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 4,
@@ -51,10 +56,11 @@
           "status": "in_progress",
           "complexity": "medium",
           "assignee": "Mike Brown",
-          "start_date": "03-11-2025",
+          "start_date": "01-11-2025",
           "end_date": "12-11-2025",
           "progress": 80,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 5,
@@ -63,10 +69,128 @@
           "status": "done",
           "complexity": "medium",
           "assignee": "John Doe",
-          "start_date": "03-11-2025",
+          "start_date": "01-11-2025",
           "end_date": "12-11-2025",
           "progress": 100,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 6,
+          "title": "CABINET",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "HUNG",
+          "start_date": "01-11-2025",
+          "end_date": "05-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 7,
+          "title": "Crane",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "",
+          "start_date": "01-11-2025",
+          "end_date": "10-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 8,
+          "title": "CCTV",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "high",
+          "assignee": "John Doe",
+          "start_date": "01-11-2025",
+          "end_date": "18-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev1"
+        },
+        {
+          "id": 9,
+          "title": "Meteo",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "high",
+          "assignee": "John Doe",
+          "start_date": "01-11-2025",
+          "end_date": "20-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev1"
+        },
+        {
+          "id": 10,
+          "title": "Tel",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "01-11-2025",
+          "end_date": "15-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev1"
+        },
+        {
+          "id": 11,
+          "title": "UHF",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "01-11-2025",
+          "end_date": "12-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev1"
+        },
+        {
+          "id": 12,
+          "title": "VHF",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "01-11-2025",
+          "end_date": "12-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev1"
+        },
+        {
+          "id": 13,
+          "title": "CABINET",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "HUNG",
+          "start_date": "01-11-2025",
+          "end_date": "05-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev1"
+        },
+        {
+          "id": 14,
+          "title": "Crane",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "",
+          "start_date": "01-11-2025",
+          "end_date": "10-11-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev1"
         }
       ]
     },
@@ -75,8 +199,10 @@
       "name": "PTSC - SCADA and Telecom - Omon Pipeline",
       "description": "",
       "type": "Awarded",
+      "status": "On-going",
+      "revision": "Rev0",
       "start_date": "07-11-2025",
-      "end_date": "21-11-2025",
+      "end_date": "19-11-2025",
       "tasks": [
         {
           "id": 1,
@@ -85,10 +211,11 @@
           "status": "done",
           "complexity": "high",
           "assignee": "Mike Brown",
-          "start_date": "09-11-2025",
-          "end_date": "22-11-2025",
+          "start_date": "07-11-2025",
+          "end_date": "18-11-2025",
           "progress": 100,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 2,
@@ -97,10 +224,11 @@
           "status": "done",
           "complexity": "high",
           "assignee": "John Doe",
-          "start_date": "06-11-2025",
-          "end_date": "20-11-2025",
+          "start_date": "07-11-2025",
+          "end_date": "19-11-2025",
           "progress": 100,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 3,
@@ -109,10 +237,11 @@
           "status": "in_progress",
           "complexity": "medium",
           "assignee": "Mike Brown",
-          "start_date": "08-11-2025",
+          "start_date": "07-11-2025",
           "end_date": "13-11-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 4,
@@ -121,19 +250,22 @@
           "status": "in_progress",
           "complexity": "low",
           "assignee": "John Doe",
-          "start_date": "08-11-2025",
+          "start_date": "07-11-2025",
           "end_date": "13-11-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         }
       ]
     },
     {
       "id": 3,
-      "name": "ABC",
+      "name": "PABX Ph\u00fa M\u1ef9",
       "description": "",
       "type": "EPC Bidding",
-      "start_date": "02-12-2025",
+      "status": "Done",
+      "revision": "Rev0",
+      "start_date": "03-12-2025",
       "end_date": "20-12-2025",
       "tasks": [
         {
@@ -146,7 +278,8 @@
           "start_date": "03-12-2025",
           "end_date": "12-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 2,
@@ -158,7 +291,8 @@
           "start_date": "03-12-2025",
           "end_date": "18-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 3,
@@ -170,7 +304,8 @@
           "start_date": "03-12-2025",
           "end_date": "10-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 4,
@@ -182,7 +317,8 @@
           "start_date": "03-12-2025",
           "end_date": "10-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 5,
@@ -194,7 +330,8 @@
           "start_date": "03-12-2025",
           "end_date": "15-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 6,
@@ -206,7 +343,8 @@
           "start_date": "03-12-2025",
           "end_date": "15-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 7,
@@ -218,11 +356,12 @@
           "start_date": "03-12-2025",
           "end_date": "18-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
         },
         {
           "id": 8,
-          "title": "Cabinet12345",
+          "title": "Cabinet",
           "description": "",
           "status": "in_progress",
           "complexity": "medium",
@@ -230,7 +369,162 @@
           "start_date": "03-12-2025",
           "end_date": "19-12-2025",
           "progress": 0,
-          "dependencies": []
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 9,
+          "title": "VSAT",
+          "description": "",
+          "status": "in_progress",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "03-12-2025",
+          "end_date": "10-12-2025",
+          "progress": 0,
+          "dependencies": [],
+          "revision": "Rev0"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "BSR - PAGA Upgrading",
+      "description": "",
+      "type": "Budgetary",
+      "status": "On-going",
+      "revision": "Rev0",
+      "start_date": "08-10-2025",
+      "end_date": "18-10-2025",
+      "tasks": [
+        {
+          "id": 1,
+          "title": "PAGA",
+          "description": "",
+          "status": "done",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "08-10-2025",
+          "end_date": "14-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 2,
+          "title": "UHF",
+          "description": "",
+          "status": "done",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "08-10-2025",
+          "end_date": "15-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 3,
+          "title": "VHF",
+          "description": "",
+          "status": "done",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "08-10-2025",
+          "end_date": "12-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 4,
+          "title": "Crane",
+          "description": "",
+          "status": "done",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "08-10-2025",
+          "end_date": "12-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Cuu Long JOC - Microwave",
+      "description": "",
+      "type": "Awarded",
+      "status": "On-going",
+      "revision": "Rev0",
+      "start_date": "25-09-2025",
+      "end_date": "15-10-2025",
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Microwave",
+          "description": "",
+          "status": "done",
+          "complexity": "medium",
+          "assignee": "Mike Brown",
+          "start_date": "25-09-2025",
+          "end_date": "10-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 2,
+          "title": "Meteo",
+          "description": "",
+          "status": "done",
+          "complexity": "low",
+          "assignee": "Mike Brown",
+          "start_date": "25-09-2025",
+          "end_date": "12-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 3,
+          "title": "Radio",
+          "description": "",
+          "status": "done",
+          "complexity": "medium",
+          "assignee": "John Doe",
+          "start_date": "25-09-2025",
+          "end_date": "10-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 4,
+          "title": "Tel",
+          "description": "",
+          "status": "done",
+          "complexity": "high",
+          "assignee": "John Doe",
+          "start_date": "25-09-2025",
+          "end_date": "14-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
+        },
+        {
+          "id": 5,
+          "title": "Immarsat",
+          "description": "",
+          "status": "done",
+          "complexity": "high",
+          "assignee": "Yang Ling",
+          "start_date": "25-09-2025",
+          "end_date": "09-10-2025",
+          "progress": 100,
+          "dependencies": [],
+          "revision": "Rev0"
         }
       ]
     }

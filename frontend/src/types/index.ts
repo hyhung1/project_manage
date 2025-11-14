@@ -17,15 +17,20 @@ export interface Task {
   dependencies: number[];
   project_id?: number;
   project_name?: string;
+  revision: string;
 }
 
 export type ProjectType = 'Budgetary' | 'EPC Bidding' | 'Awarded';
+
+export type ProjectStatus = 'On-going' | 'Done';
 
 export interface Project {
   id: number;
   name: string;
   description: string;
   type: ProjectType;
+  status: ProjectStatus;
+  revision: string;
   start_date: string;
   end_date: string;
   tasks: Task[];
@@ -43,6 +48,7 @@ export interface TaskCreate {
   dependencies: number[];
   project_id?: number;
   project_name?: string;
+  revision: string;
 }
 
 export interface TaskUpdate {
@@ -61,6 +67,8 @@ export interface ProjectCreate {
   name: string;
   description: string;
   type: ProjectType;
+  status: ProjectStatus;
+  revision: string;
   start_date: string;
   end_date: string;
 }

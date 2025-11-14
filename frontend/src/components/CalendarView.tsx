@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Task, TaskComplexity } from '../types';
+import { Task, TaskComplexity, Project } from '../types';
 
 interface CalendarViewProps {
   tasks: Task[];
+  projects?: Project[];
 }
 
-const CalendarView = ({ tasks }: CalendarViewProps) => {
+const CalendarView = ({ tasks, projects = [] }: CalendarViewProps) => {
   const parseDate = (dateStr: string): Date => {
     const parts = dateStr.split('-');
     if (parts.length === 3) {
@@ -17,6 +18,7 @@ const CalendarView = ({ tasks }: CalendarViewProps) => {
     return new Date(dateStr);
   };
 
+  // Always start with current date (today's month)
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'month' | 'week'>('month');
 
@@ -43,7 +45,17 @@ const CalendarView = ({ tasks }: CalendarViewProps) => {
     const currentDateObj = new Date(year, month, day);
     currentDateObj.setHours(0, 0, 0, 0);
     
+    // Filter tasks to only include those from "On-going" projects
+    const ongoingProjectIds = new Set(
+      projects.filter(p => p.status === 'On-going').map(p => p.id)
+    );
+    
     return tasks.filter(task => {
+      // Skip tasks from non-ongoing projects
+      if (task.project_id && !ongoingProjectIds.has(task.project_id)) {
+        return false;
+      }
+      
       const startDate = parseDate(task.start_date);
       const endDate = parseDate(task.end_date);
       startDate.setHours(0, 0, 0, 0);
@@ -129,19 +141,31 @@ const CalendarView = ({ tasks }: CalendarViewProps) => {
                     <>
                       <div className={`font-semibold text-gray-800 text-base mb-2 ${isToday(day) ? 'text-primary text-lg font-bold' : ''}`}>{day}</div>
                       <div className="flex flex-col gap-1">
-                        {dayTasks.slice(0, 3).map(task => (
-                          <div 
-                            key={task.id} 
-                            className="bg-gray-50 px-2 py-1 rounded cursor-pointer transition-transform hover:translate-x-0.5 overflow-hidden border-l-2"
-                            style={{ borderLeftColor: getComplexityColor(task.complexity) }}
-                            title={`${task.title} - ${task.assignee}`}
-                          >
-                            <span className="text-xs text-gray-800 font-medium whitespace-nowrap overflow-hidden text-ellipsis block">{task.title}</span>
-                          </div>
-                        ))}
-                        {dayTasks.length > 3 && (
-                          <div className="text-[11px] text-gray-600 font-medium px-2 py-1 text-center bg-gray-300 rounded mt-1">+{dayTasks.length - 3} more</div>
-                        )}
+                        {(() => {
+                          // Get unique project names for this day
+                          const uniqueProjects = Array.from(new Set(dayTasks.map(task => task.project_name).filter(Boolean)));
+                          return (
+                            <>
+                              {uniqueProjects.slice(0, 3).map((projectName, idx) => {
+                                const project = projects.find(p => p.name === projectName);
+                                return (
+                                  <div 
+                                    key={idx} 
+                                    className="bg-gray-50 px-2 py-1 rounded cursor-pointer transition-transform hover:translate-x-0.5 overflow-hidden border-l-2 border-l-primary"
+                                    title={`${projectName}${project ? ` - ${project.revision}` : ''}`}
+                                  >
+                                    <span className="text-sm text-gray-800 font-medium whitespace-nowrap overflow-hidden text-ellipsis block">
+                                      {projectName}{project ? ` - ${project.revision}` : ''}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                              {uniqueProjects.length > 3 && (
+                                <div className="text-[11px] text-gray-600 font-medium px-2 py-1 text-center bg-gray-300 rounded mt-1">+{uniqueProjects.length - 3} more</div>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     </>
                   )}
@@ -155,63 +179,6 @@ const CalendarView = ({ tasks }: CalendarViewProps) => {
           <p className="text-lg text-gray-600">Week view - Coming soon! 🚀</p>
         </div>
       )}
-
-      {/* Task Legend */}
-      <div className="bg-gray-50 p-6 rounded-lg mb-6">
-        <h4 className="text-gray-800 text-base mb-4 font-semibold">Task Legend</h4>
-        <div className="flex flex-wrap gap-6">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <div className="w-5 h-5 rounded bg-[#ff5722]"></div>
-            <span>High Complexity</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <div className="w-5 h-5 rounded bg-[#ff9800]"></div>
-            <span>Medium Complexity</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <div className="w-5 h-5 rounded bg-[#4caf50]"></div>
-            <span>Low Complexity</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Monthly Summary */}
-      <div className="bg-gradient-primary px-6 py-6 rounded-lg text-white">
-        <h4 className="text-base mb-4 opacity-95 font-semibold">📊 This Month</h4>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-6">
-          <div className="text-center">
-            <div className="text-4xl font-bold mb-2">
-              {tasks.filter(t => {
-                const taskMonth = new Date(t.start_date).getMonth();
-                const taskYear = new Date(t.start_date).getFullYear();
-                return taskMonth === month && taskYear === year;
-              }).length}
-            </div>
-            <div className="text-sm opacity-90 uppercase tracking-wider">Tasks this month</div>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold mb-2">
-              {tasks.filter(t => {
-                const taskMonth = new Date(t.end_date).getMonth();
-                const taskYear = new Date(t.end_date).getFullYear();
-                return taskMonth === month && taskYear === year && t.status === 'done';
-              }).length}
-            </div>
-            <div className="text-sm opacity-90 uppercase tracking-wider">Completed</div>
-          </div>
-          <div className="text-center">
-            <div className="text-4xl font-bold mb-2">
-              {tasks.filter(t => {
-                const taskMonth = new Date(t.end_date).getMonth();
-                const taskYear = new Date(t.end_date).getFullYear();
-                const today = new Date().toISOString().split('T')[0];
-                return taskMonth === month && taskYear === year && t.end_date < today && t.status !== 'done';
-              }).length}
-            </div>
-            <div className="text-sm opacity-90 uppercase tracking-wider">Overdue</div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

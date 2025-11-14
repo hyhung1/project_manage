@@ -31,11 +31,32 @@ function App() {
     fetchData();
   }, []);
 
+  // Refetch data when switching to Gantt view
+  useEffect(() => {
+    if (activeView === 'gantt') {
+      fetchData();
+    }
+  }, [activeView]);
+
   const fetchData = async (): Promise<void> => {
     try {
+      // Add cache-busting timestamp to ensure fresh data
+      const timestamp = new Date().getTime();
       const [tasksResponse, projectsResponse] = await Promise.all([
-        fetch(`${API_URL}/api/tasks`),
-        fetch(`${API_URL}/api/projects`)
+        fetch(`${API_URL}/api/tasks?_t=${timestamp}`, {
+          cache: 'no-cache',
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
+        }),
+        fetch(`${API_URL}/api/projects?_t=${timestamp}`, {
+          cache: 'no-cache',
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
+        })
       ]);
       
       if (!tasksResponse.ok || !projectsResponse.ok) {
@@ -267,16 +288,17 @@ function App() {
           />
         )}
         {activeView === 'gantt' && (
-          <GanttChart tasks={tasks} />
+          <GanttChart tasks={tasks} projects={projects} />
         )}
         {activeView === 'kanban' && (
           <KanbanBoard
             tasks={tasks}
+            projects={projects}
             onUpdateTask={updateTask}
           />
         )}
         {activeView === 'calendar' && (
-          <CalendarView tasks={tasks} />
+          <CalendarView tasks={tasks} projects={projects} />
         )}
       </main>
     </div>
